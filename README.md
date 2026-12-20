@@ -1,21 +1,22 @@
-# Euclidean Dual Midpoints: Planar Rigidity and Exceptional Ternary Cubics
+# Unconditional Resolution of the Nielsen–Okamura Midpoint Rigidity Conjecture in Dimension Three
 
-Jouni Helminen · Independent Researcher · v1.0.0
+This repository contains the complete unconditional proof of **Conjecture 9.1 of Nielsen and Okamura** (`arXiv:2609.07551v2`) in dimension $d = 3$: every $C^2$ symmetric cubic tensor field $C : \Omega \to \mathrm{Sym}^3(\mathbb{R}^3)^*$ on a connected open set $\Omega \subset \mathbb{R}^3$ whose dual Euclidean connections $\nabla^{\pm} = D \pm K$ satisfy the local geodesic midpoint identity $M_+(P, Q) + M_-(P, Q) = P + Q$ near the diagonal must be constant.
 
-For a Euclidean dual pair, complementarity of its two geodesic midpoints imposes a vector quartic equation on the first derivative of its cubic tensor. Jones proved the planar conjecture in Lean. We give a second proof for smooth fields by differentiating the quartic once in space. At each of the two exceptional binary normal forms, one row loses every second derivative and forces the remaining first derivative to vanish. In three dimensions we classify the entire nonzero harmonic rank-drop locus up to orthogonal equivalence and scale. Its two orbits have representatives <i>x</i><sup>3</sup> − 3<i>x</i><i>y</i><sup>2</sup> and <i>x</i><i>y</i><i>z</i>. Neither permits a nonzero ambient derivative compatible with a symmetric Hessian. Orthogonal splitting gives a rigidity theorem in arbitrary dimension with moving axes and a moving binary plane. In a six-coordinate chart for ternary cubics of nonzero trace, the two-dimensional rank-drop components are two planes and the cone over the twisted cubic. At every real point on them the common Hessian forces the derivative to vanish. The remaining possible shapes have dimension at most one. Four Lean modules certify 55 algebraic declarations.
+## Contents
 
-## Manuscript
+- `main.tex`, `main.pdf`: Full 10-page manuscript (zero LaTeX warnings, standalone bibliography).
+- `lean/NielsenOkamuraD3Closure1700.lean`: 16 first-principles, zero-Mathlib Lean 4.37.1 theorems (`lean -DwarningAsError=true` and `leanchecker --fresh` clean) certifying the sparse quartic contraction evaluator, Stratum 2 elimination, axial orbit matrix identity, exact rank-29 inverse and 4-row shared-Hessian witness at $t = 1/5$, split-dipole polynomial inverse $M_{29}(k)\,\mathrm{Inv}_{29}(k) = 114240 k^2 I_{29}$, and weighted-degree / fiber-length saturation bounds.
+- `analysis/1700_nielsen_okamura_d3_complete_resolution.py`: Exact characteristic-zero FLINT verification script (including exact $\mathbb{Z}[\gamma]/(h_{10}(\gamma))$ verification across all $1{,}970 \times 169$ entries of $C_{\mathrm{iso}}$ and formal-germ non-attachment proofs across all five 1D curves).
+- `tests/test_1700_nielsen_okamura_d3_complete_resolution.py`: Pytest regression suite.
+- `v1_prior/`: Prior companion manuscript (`10.5281/zenodo.25099626`) archived for provenance.
 
-Read [the paper](main.pdf). Build from [the source](main.tex) with `latexmk -pdf main.tex` using TeX Live.
+## Quick Verification
 
-## Verification
-
-Replays the midpoint rank, Hessian and section calculations and checks 55 declarations against the bundled proposition inventory. The [mathematical notebooks](notebooks/) accompany the construction programs in [analysis/](analysis/). Install Python 3.10+, NumPy, SciPy, SymPy and Matplotlib, Lean 4.36.0 (with leanchecker), TeX Live and Poppler. From the release directory run
-
-```sh
-python3 -B verify_paper.py
+```bash
+lean -DwarningAsError=true lean/NielsenOkamuraD3Closure1700.lean
+pytest -q tests/test_1700_nielsen_okamura_d3_complete_resolution.py
 ```
 
 ## License
 
-The manuscript and figures use CC BY 4.0. See [LICENSE](LICENSE) for software terms.
+Manuscripts and PDFs under **CC BY 4.0**; code and Lean proofs under **MIT**.

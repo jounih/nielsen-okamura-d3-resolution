@@ -1,0 +1,304 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[expansion=false]{microtype}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage[hmargin=1in,vmargin=0.78in,letterpaper]{geometry}
+\usepackage[colorlinks=true,allcolors=teal!60!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\rank}{\operatorname{rank}}
+\title[Midpoint rigidity of cubic fields]{Euclidean Dual Midpoints: Planar Rigidity and Exceptional Ternary Cubics}
+\author{Anonymous review copy}
+\hypersetup{pdftitle={Euclidean Dual Midpoints: Planar Rigidity and Exceptional Ternary Cubics},
+  pdfauthor={Anonymous review copy}}
+\date{}
+\begin{document}
+\begin{abstract}
+For a Euclidean dual pair, complementarity of its two geodesic midpoints imposes a vector quartic equation on the first derivative of its cubic tensor. Jones proved the planar conjecture in Lean. We give a second proof for smooth fields by differentiating the quartic once in space. At each of the two exceptional binary normal forms, one row loses every second derivative and forces the remaining first derivative to vanish. In three dimensions we classify the entire nonzero harmonic rank-drop locus up to orthogonal equivalence and scale. Its two orbits have representatives $x^3-3xy^2$ and $xyz$. Neither permits a nonzero ambient derivative compatible with a symmetric Hessian. Orthogonal splitting gives a rigidity theorem in arbitrary dimension with moving axes and a moving binary plane. In a six-coordinate chart for ternary cubics of nonzero trace, the two-dimensional rank-drop components are two planes and the cone over the twisted cubic. At every real point on them the common Hessian forces the derivative to vanish. The remaining possible shapes have dimension at most one. Four Lean modules certify 55 algebraic declarations.
+\end{abstract}
+\maketitle
+\section{The midpoint problem}
+Two torsion-free connections dual for the Euclidean metric differ from its flat connection $D$ by opposite tensors. Write them as $D+K$ and $D-K$, where $\langle K(u,v),w\rangle=C(u,v,w)$ for a symmetric trilinear form $C$ depending smoothly on the base point. Write $M_\pm(P,Q)$ for the midpoint of the canonical short geodesic of the corresponding connection. Nielsen and Okamura ask whether the identity
+\begin{equation}\label{eq:mid}
+                M_+(P,Q)+M_-(P,Q)=P+Q
+\end{equation}
+near the diagonal of $\Omega\times\Omega$ characterizes constant $C$ on a connected open Euclidean domain $\Omega$. This is Conjecture~9.1 of \cite{nielsen}. Their Theorems 9.2 and 9.3 give the quartic obstruction and rigidity for fields proportional to a fixed cubic, including dimension one. Jones proves the planar midpoint implication already for $C^2$ fields, constructing the canonical short geodesics. His differential theorem requires only pointwise Fr\'echet differentiability: derivatives tangent to either exceptional graph meet the quartic kernel trivially \cite{jones}. Our planar proof instead differentiates the quartic in space. Its value here is that the same test applies at exceptional cubic values in ambient dimension three, where a new compatibility condition appears.
+\begin{theorem}[Planar rigidity]\label{th:plane}
+On a connected open subset of $\R^2$, a smooth symmetric cubic field satisfies \eqref{eq:mid} locally if and only if it is constant. Already the fourth-order necessary equation at every point forces constancy.
+\end{theorem}
+In what follows, a solution is a smooth cubic field satisfying the condition $(L(C)\,DC)(h)=0$ at every point and in every direction $h$, with the operator defined in \eqref{eq:quartic}.
+\begin{theorem}[Harmonic ternary values]\label{th:harm}
+At a point of a solution in $\R^3$ where $C$ is nonzero and trace-free, $DC=0$. Among nonzero real trace-free values, the fourth-order operator on unrestricted ambient derivatives has full column rank except on the two orthogonal orbits up to scaling represented by $x^3-3xy^2$ and $xyz$. On each exceptional orbit its kernel has dimension two.
+\end{theorem}
+The pointwise conclusion allows derivatives that leave the harmonic locus. It gives constancy on each connected component if the field is harmonic throughout. In any finite dimension, a single value of full column rank likewise forces constancy on its connected component. We give a different argument for orthogonal sums, for which every value of a field can be exceptional. For ternary cubics of nonzero trace, Theorem~\ref{th:surfaces} identifies every surface component in the normalized chart and excludes every real point on those surfaces by the differentiated equation. Whether any value outside the resolved families admits a nonzero derivative with a common Hessian remains open in this analysis.
+
+\section{The quartic and its first spatial derivative}\label{sec:quartic}
+Place the endpoints at $x\pm\epsilon h$ and parameterize the short geodesic on $[-1,1]$. At zero initial velocity the derivative of the time-two endpoint map in velocity is $2I$, so the solution depends smoothly on the endpoints near the diagonal. Its Taylor coefficients through any fixed order can be computed with homogeneous Dirichlet boundary values after the first term $y_1(t)=th$. For a forcing $f$, if $q''=f$, the Dirichlet inverse is
+\[
+ (Gf)(t)=q(t)-\tfrac{1-t}{2}q(-1)-\tfrac{1+t}{2}q(1).
+\]
+Let $s=\pm1$ denote the sign of the connection. The geodesic equation is $\gamma''=-sK_\gamma(\gamma',\gamma')$. Put $A=K(h,h)$, $J_u=D_uK$ and $B=J_h(h,h)$. The second coefficient of $\gamma$ is $s(1-t^2)A/2$, and the sign-odd part of the third coefficient is $s(t-t^3)B/6$. The part of $-y_4''$ surviving the sum over signs, before doubling, is
+\[
+ \tfrac{1-3t^2}{3}K(h,B)+\tfrac{1-t^2}{2}J_A(h,h)-2t^2J_h(h,A).
+\]
+Since $(-G1)(0)=1/2$ and $(-Gt^2)(0)=1/12$, the coefficient of $\epsilon^4$ in the sum of midpoint displacements equals $L(C)J(h)/12$, where
+\begin{equation}\label{eq:quartic}
+             (L(C)J)(h) :=  2K(h,B)+5J_A(h,h)-4J_h(h,A).
+\end{equation}
+Thus midpoint complementarity forces $(L(C)J)(h)=0$ for every $h$. Time reversal makes the midpoint even in $\epsilon$, and the two quadratic terms cancel. This recovers the normalization of the quartic in \cite[\S9]{nielsen} for half-displacement $\epsilon h$.
+
+Lower the output index when identifying $J$ with an element of $V^*\otimes\Sym^3 V^*$, where $V=\R^d$. The operator $L$ is linear in $C$. For fixed $w,h$ the product rule gives a second equation at every point of a solution,
+\begin{equation}\label{eq:hessian}
+ L(C)H_{w,\cdot}+L(J_w)J=0,\qquad H_{wu}=D_wD_uK=H_{uw}.
+\end{equation}
+Here and below a cubic and its raised-index map are identified through the metric. There is no symmetry interchanging a derivative index with a cubic index. In particular one must solve \eqref{eq:hessian} simultaneously for all $w$. We choose a frame at the base point and extend it by constant vectors during this calculation. Normal forms apply to $C$ alone and impose no tangency condition on $J$.
+
+One scalar consequence will be needed for a pencil of ternary cubics. At a direction with $A=0$, pair \eqref{eq:hessian} with $h$. Cubic symmetry removes the Hessian terms. With $R=J_w(h,h)$ the remaining identity is
+\begin{equation}\label{eq:null}
+                  5(D_R C)(h,h,h)=2\langle B,R\rangle .
+\end{equation}
+In general the left-hand side has no fixed sign.
+
+\section{Two exceptional binary cubics}\label{sec:binary}
+Write $C=(a,b,c,d)$ in the order of the coefficients of $X^3,3X^2Y,3XY^2,Y^3$. Write $v_0,\ldots,v_7$ for the same four entries of the two derivative cubics, with the derivative index first. Order the ten rows of \eqref{eq:quartic} by output index and then by increasing exponent of $Y$. In the nonzero-trace chart rotate the covector $(a+c,b+d)$ to the first axis and multiply by a constant to make it $(1,0)$. Then $C=(1-c,b,c,-b)$. The equation and its spatial derivative are homogeneous under this fixed rescaling.
+\begin{lemma}\label{lem:binary}
+The maximal minors of the normalized $10\times8$ matrix generate $(b,c^2-c)$ over the rationals. Every nonzero trace-free binary cubic gives an injective operator.
+\end{lemma}
+To describe the elimination, the first two rows in the trace chart are
+\begin{align*}
+  &(3-3c)v_0-2bv_1+5bv_4,\\
+  &4bv_0+(10-16c)v_1+(12c-2)v_4+8bv_5 .
+\end{align*}
+All entries follow by coefficient extraction from \eqref{eq:quartic}. Rational Gr\"obner reduction of the 45 maximal minors gives the stated ideal. Independently, six polynomial combinations of the rows give
+\[
+ v_1=v_3=v_4=v_6=0,\qquad v_2=2v_0,\quad 2v_5=v_0.
+\]
+The first two rows now require $(1-c)v_0=bv_0=0$. If $v_0=0$, only $v_7$ can survive, and the remaining rows require $cv_7=bv_7=0$. Thus the two chart points in Figure~\ref{fig:binary} exhaust the exceptions. At zero trace a real rotation and rescaling take any nonzero form to $\operatorname{Re}\bigl((X+iY)^3\bigr)$. Substitution gives rank eight.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.87\linewidth]{fig1_d2_quartic_rank_and_hessian_kill.pdf}
+\caption{The binary trace chart. Each marked point has a one-dimensional kernel. The displayed equations result from differentiating a row that vanishes there.}\label{fig:binary}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{th:plane}]
+At $C=X^3$ the kernel consists of $J=t(0,0,0,0,0,0,0,1)$. The last row of $L(C)$ is zero, so its derivative in the second coordinate has no Hessian term. Its quadratic term is $3t^2$. At $C=3XY^2$ the kernel consists of
+\[
+               J=t(-1/4,0,-1/2,0,0,-1/8,0,1).
+\]
+Here the first row is zero and the derivative in the first coordinate leaves $3t^2/16$. Hence $DC=0$ at every nonzero value. At an interior point of the zero set the field is locally constant, and at its boundary $DC=0$ by continuity. Connectedness gives the conclusion. Conversely for constant $K$, if $\gamma(t)$ is the plus geodesic then $2x-\gamma(-t)$ solves the minus equation with the same endpoints. Local uniqueness gives \eqref{eq:mid}.
+\end{proof}
+The need for a neighborhood hypothesis is visible even one order later. At either exceptional value a nonzero kernel jet can be completed to cancel the sextic coefficient at the point. The two sextic components give fourteen affine equations in the twelve Hessian and sixteen third-derivative entries. The coefficient matrices have full row rank in both exceptional cases. These pointwise extensions still violate the differentiated quartic.
+\section{Generic rigidity and orthogonal sums}\label{sec:split}
+\begin{theorem}\label{th:split}
+In every finite dimension the quartic operator is injective on a nonempty Zariski-open dense locus of cubic values. A smooth solution on a connected open domain meeting this locus is constant. The same conclusion holds if every value is an orthogonal sum of cubes on lines and at most one arbitrary binary cubic on a perpendicular plane. The summands and their supports may vary with the point.
+\end{theorem}
+For a diagonal cubic, call a label active when its diagonal coefficient is nonzero. A nonzero entry of the symbol adds one occurrence of such a label to the four indices of the jet column. It preserves their set of distinct labels. Each block can therefore be indexed using at most four different labels. For a fixed set, let $m$ be its size and let $a$ be the number of active diagonal coefficients in it. The following ranks are obtained by expanding \eqref{eq:quartic} with all active coefficients equal to one. A pivot minor of the indicated order exists for every active count in the stated range.
+\begin{center}
+\begin{tabular}{cccc}\toprule
+Labels $m$ & Active count $a$ & Columns & Rank\\\midrule
+1 & 1 & 1 & 1\\
+2 & 1, 2 & 6 & 6\\
+3 & 1, 2, 3 & 9 & 9\\
+4 & 1, 2, 3, 4 & 4 & 4\\\bottomrule
+\end{tabular}
+\end{center}
+Assign to each active label its actual coefficient and to every inactive label the weight one. Scaling each row by the product of its five weights and each column by the inverse product of its four weights restores all actual coefficients. Thus these ranks also hold for arbitrary nonzero active weights. Here $e_i$ denotes a unit coordinate covector, identified with its metric dual. For $C=\sum_i e_i^{\otimes3}$ every block is active. Hence a maximal minor is a nonzero polynomial, proving the generic assertion. The generic ranks in dimensions three and four are 30 and 80. If a solution has a full-rank value $C_0$, its preimage is closed and is open since $DC=0$ in a neighborhood of every point of that preimage.
+
+\subsection{Removing a line at one point}
+Suppose $C=P+t e^{\otimes3}$ where $t\ne0$ and $P$ is supported on $U=e^\perp$. Group jet components by the number of indices equal to $e$. Contraction with $P$ preserves that count, and the line term increases it by one whenever the contraction is nonzero. The block ranks just proved give injectivity of the pure line symbol on each group with positive count. Starting with rows of count five eliminates jets of count four. Descending to rows of count two eliminates the other positive counts. Consequently the kernel consists exactly of extensions by zero of $\ker L_U(P)$. For derivative and test directions in $U$, \eqref{eq:hessian} restricts to $U$ as well, since every quadratic term now involves only jets supported in $U$.
+
+In dimension three this proves pointwise rigidity for a nonzero binary summand and a perpendicular nonzero cube, by the pointwise calculation in Section~\ref{sec:binary}. If $P=0$, the restriction of \eqref{eq:hessian} to the remaining plane is $L(J_w)J=0$ for every $w$ in the plane. A nonzero cubic $T$ in the image of $w\mapsto J_w$ would have to be pure or mixed. At the pure value the kernel image lies on the perpendicular cube line. At the mixed value its image lies in the span of $-X^3/4-3XY^2/2$ and $-3X^2Y/8+Y^3$. In the mixed case a multiple of $3XY^2$ alone cannot be obtained in this span: cancelling the $X^3$ and $Y^3$ coefficients kills both generators. Thus in either normal form $T\notin\operatorname{im}J$, a contradiction. This excludes a nonzero jet at the pure ternary cube.
+
+For completeness, when the line coefficient vanishes, group the jet at a plane-supported ternary cubic by the same normal count. In the normalized trace chart the maximal-minor ideals of the blocks of counts zero through four are respectively
+\[
+ (b,c^2-c),\quad (b^4-b^2/4,bc,c^2),\quad
+ (b^2,bc,c^2(c-1)),\quad (b^2,bc,c^2),\quad (0).
+\]
+Generically only the pure-normal derivative survives, and the null-axis equation gives $3s^2=0$ for its amplitude. The extra nonzero binary shapes are the pure and mixed forms, the points $(b,c)=(\pm1/2,0)$, and the separate trace-free orbit. The pure case was just treated. In each other exceptional case the common-Hessian elimination described in Section~\ref{sec:shared} gives a sum of squares in all kernel coordinates. This proves pointwise rigidity for every nonzero orthogonally split ternary value.
+
+\subsection{Allowing the plane to move}
+To prove the field assertion in Theorem~\ref{th:split}, first work on the open locus of locally constant flattening rank. The flattening is $v\mapsto C(v,\cdot,\cdot)$, with radical $N$ as its kernel. Here $N$ is a smooth subbundle, so every radical vector extends to a smooth local radical section. Differentiating with two radical arguments gives $J_w(n,n',u)=0$. With one radical section $n'$ it gives $J_w(n',u,z)=C(v,u,z)$ for $v=-D_wn'$. Thus rotation of the support is accounted for before a jet is restricted to the support plane.
+
+Remove the active cube axes. A binary summand of support dimension one is itself a line cube. With no binary core, the remaining jet has all four indices in $N$ and vanishes by the two-section identity. Otherwise write $U$ for the full binary support of $P$. In the quartic take $h=u+\tau n$ for $u\in U$ and project on $n'$. The coefficient of $\tau$ gives $J_n(n',u,K(u,u))=0$. The one-section formula yields $\langle K(u,v),K(u,u)\rangle=0$, with $v$ projected to $U$. Taking $u=v$ gives $K(v,v)=0$. Replacing $u$ by $u+v$ then gives $2\|K(u,v)\|^2=0$. Full binary support implies $v=0$. Thus all components with two normal indices vanish, including the case of different derivative and cubic normals.
+
+Choose a maximum of $|P|$ on the unit circle and scale the binary form to $P=X^3+3cXY^2+dY^3$ with $c\le1/2$ and $(c,d)\ne(0,0)$. For fixed $n\in N$ the one-normal entries are four binary coefficients of $J_n$ and the entries of a matrix $M$ defined by $J_i(n,u,z)=P(M_i,u,z)$. Use the variable order $(u,t,v,w,a,f,g,h)$ with $(u,t),(v,w)$ the rows of $M$ and $(a,f,g,h)$ the binary entries of $J_n$. Number the rows by retaining, in ambient order, the quartic rows with one normal index among the output and four test slots. The 13 one-normal rows have a kernel on which the coordinate $t$ is injective. Indeed, setting $t=0$, rows 8 and 0 force $u=a=0$, row 4 forces $f=0$, and rows 1 and 9 force $v=0$ (indices start at zero). Rows 11 and 12 then give $8cdw=(d^2-4c^2)w=0$, hence $w=0$. Rows 2 and 5 give $g=0$, and rows 6 and 7 give $h=0$.
+
+Since $M$ depends linearly on $n$ by injectivity of the binary flattening, $t(n)$ is a single linear functional on the entire radical. All one-normal components vanish on $\ker t$. Thus $P$ and the remaining jet are supported on $U\oplus(\ker t)^\perp_N$, where the complement is taken inside $N$. Projecting the differentiated equation onto this space and restricting its arguments there preserves the common Hessian. Removed line summands have no contraction with the restricted arguments. If $t=0$, the restricted system is planar. Otherwise the restricted value is a plane-supported ternary cubic, already treated in the preceding subsection. In either case $J=0$. As a check on the one-normal calculation, the minor on rows 1, 4, 9 and columns $t,v,f$ is $-16c(c+1)(30c^2-39c+14)$. Finally, every open ball contains an open set of constant flattening rank, by taking a point of maximal attained rank and using a nonzero minor there (or rank zero throughout). Continuity gives $DC=0$ everywhere, completing the proof.
+
+\section{Which harmonic cubics lose rank?}\label{sec:harmonic}
+In ternary space \eqref{eq:quartic} has 45 rows and 30 jet columns. Order the ten cubic entries by lexicographic multiset, without multinomial factors. Trace-free means that contracting two indices with the metric gives zero, equivalently that $C(h,h,h)$ is harmonic. To locate all exceptional real values we first allow complex orthogonal frames.
+
+\subsection{A marked root on the isotropic conic}
+Use a null frame with Gram matrix $g_{ij}=\delta_{i+j,2}$, with indices starting at zero. Restrict the cubic to the isotropic conic near $(1,0,0)$ using $(1,t,-t^2/2)$. This gives a binary sextic projectively. A nonzero harmonic cubic cannot vanish identically on the conic, whose ideal is generated by the metric quadratic. The Laplacian of that quadratic times a linear form is ten times the linear form.
+
+Mark a simple root and take its null vector as $e_0$, so $C_{000}=0$ and $C_{001}\ne0$. A null dual and a perpendicular unit vector complete the frame. The isometry fixing $e_0$ and taking $e_1$ to $e_1+h e_0$, $e_2$ to $e_2-h e_1-h^2e_0/2$, changes $C_{002}$ by $-hC_{001}$. Set $C_{002}=0$ and scale $C_{001}$ to one. The trace equations $2C_{02i}+C_{11i}=0$ leave the entries
+\[
+               (0,1,0,0,a,b,-2a,-2b,c,d).
+\]
+The residual dilation acts with weights $2,3,4,5$ on $a,b,c,d$. Eight times the restriction is $24t-40at^3+30bt^4+6ct^5-dt^6$.
+
+It remains to cover cubics for which no simple root can be marked. Complex conjugation acts without fixed points on the complex conic of the Euclidean metric. For a real cubic the multiplicities agree within each conjugate pair. Half the total degree is three, so in the absence of a simple root there is just one pair, of multiplicity three. For a null vector $v+iw$ representing one root, $v,w$ are perpendicular with equal norm. Rotate their plane to $z=0$. The restricted sextic then has the divisor of the restriction of $z^3$ and hence is proportional to it. Its harmonic representative is proportional to $2z^3-3z(x^2+y^2)$. The axial symbol on $3z(x^2+y^2)+tz^3$ is injective for $t\ne0,3$ by polynomial row elimination. The boundary value $t=-2$ is thus regular.
+
+\subsection{Weighted elimination and descent to real orbits}
+Reconstruct the symbol from \eqref{eq:quartic} with the index dual to $j$ in slot $2-j$. For a nonzero matrix entry, its coefficient weight plus the sum of the column indices is one plus the sum of the row indices. To form the rational linear system at a given weight, multiply the original rows and previous eliminations by all monomials of the complementary weight. An identity producing a nonzero multiple of a coordinate times a power of $b$ eliminates that jet coordinate wherever $b\ne0$.
+
+The certificates successively eliminate all 30 coordinates for $b\ne0$ and, independently, for $d\ne0$, using weights at most 14 and 16. On $b=d=0$ put $c=a^2+w$. A third row certificate eliminates all coordinates by multipliers monomial in $a,w$ when both are nonzero. Consequently rank loss in the marked chart requires
+\begin{equation}\label{eq:marked}
+                       b=d=0,\qquad a(c-a^2)=0.
+\end{equation}
+If $c=a^2$, slice 2 equals $a$ times slice 0, so the complex flattening has a kernel. A real matrix has the same rank over $\R$ and $\mathbb C$. The real support therefore has dimension at most two, and a nonzero cube on one real line has nonzero trace. Restriction to the support plane gives a binary harmonic cubic, equivalent to $x^3-3xy^2$.
+If $a=0$, direct contraction gives $C_{ijk}C_{\ell}{}^{jk}=2c\,g_{i\ell}$. The intersection $a=c=0$ has zero Gram tensor and thus no nonzero real representative.
+
+For $p(x)=C(x,x,x)$ the squared Frobenius norm of its polynomial Hessian is $36 C_{ijk}C_{\ell}{}^{jk}x^ix^\ell$ in orthonormal coordinates. Fox's Theorem~1.4 classifies the harmonic ternary cubics for which this norm is a positive multiple of $|x|^2$: they form the product orbit up to scale \cite{fox}. The elimination above explains why a full-support real harmonic value of deficient quartic rank must meet Fox's hypothesis. For a direct verification, put a real unit maximum on the first axis, normalize its value to one and diagonalize the transverse Hessian. The entries become $(1,0,0,B,0,D,P,Q,-P,-Q)$ with $B+D=-1$. The transverse diagonal Gram entries are $2(P^2+Q^2+B^2)$ and $2(P^2+Q^2+D^2)$. The axial entry is $1+B^2+D^2$. Equality gives $B=D=-1/2$ and $P^2+Q^2=1/2$. Rotation about the axis acts by triple angle on the remaining binary harmonic pair $(P,Q)$, so there is just one orbit. The product $xyz$ realizes it: its three slices have equal norm and pairwise disjoint support. Both real representatives have rank 28 by direct substitution. This proves the rank classification in Theorem~\ref{th:harm}.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.95\linewidth]{fig2_d3_harmonic_cubic_landscape_and_shared_hessian.pdf}
+\caption{Real representatives of the two marked-chart branches. The incompatible mixed partials on the left concern one particular jet. The common-Hessian equations exclude every nonzero vector in both kernels.}\label{fig:harm}
+\end{figure}
+\section{Compatibility of the three Hessian slices}\label{sec:shared}
+For a kernel vector $J=\sum_i z_iJ_i$, stack the three equations \eqref{eq:hessian} as
+\[
+                 S(C)H=-q(J),\qquad q(J)_w=L(J_w)J.
+\]
+There are 135 scalar equations. A single $H$ has 60 entries, one for each symmetric derivative pair and cubic multiset. A basis of the left nullspace of $S$ therefore gives all polynomial conditions for a Hessian lift, by ordinary linear algebra. At each of $x^3-3xy^2$ and $xyz$ the resulting compatibility ideal in the recorded rational kernel basis has reduced basis
+\[
+                        z_0^2,\quad z_0z_1,\quad z_1^2 .
+\]
+Thus $J=0$ on both branches, even when derivatives are allowed arbitrary trace. In particular, a positive sum of squares follows at each orbit from a single rational row annihilating the Hessian columns. Appendix~\ref{sec:replay} gives the two rows explicitly. This proves Theorem~\ref{th:harm}. Continuity across zero values gives the smooth-field consequence as in the plane.
+
+To see explicitly what would be lost with independent Hessian slices, take the binary harmonic value in three dimensions. In the order (derivative, cubic multiset), let the only nonzero jet entries be
+\[
+ J_{0,012}=-3,\quad J_{1,002}=-3,\quad J_{1,112}=3,\quad
+ J_{2,001}=-1,\quad J_{2,111}=1 .
+\]
+This vector lies in the quartic kernel. Each directional system has an integer lift. In the fixed frame, with indices numbered from zero, every lift for direction 0 forces $H_{01,001}=12$ and every lift for direction 1 forces $H_{10,001}=-21$. Equality of mixed partials excludes it. Extending the cubic, jet and separate lifts by zero gives the same example in every higher dimension. Restriction would send any common lift there to a common lift in the original three coordinates.
+
+\subsection{The projective Hesse pencil in the fixed metric}
+For $X^3+Y^3+Z^3+6tXYZ$ write the symbol as $A+tB$. There are integer matrices $P,Q$ and a positive diagonal matrix $D$ satisfying
+\[
+                   (P+tQ)(A+tB)=(1+2t)D .
+\]
+The certificate checks the constant, linear and quadratic coefficients separately. At $t=-1/2$ the kernel has dimension one. For its recorded rational generator, $h=w=(1,1,1)$ gives $K(h,h)=0$ and $J_h(h,h)=(18/7)h$. The three components of $(D_{\bullet}C)(h,h,h)$ also equal $18/7$. Equation~\eqref{eq:null} therefore reduces to $2916s^2/49=0$ in the kernel amplitude $s$. The point at infinity is $XYZ$, already covered by Theorem~\ref{th:harm}. Orthogonal transport preserves these calculations. General projective equivalence of plane cubics does not preserve the Euclidean contractions in \eqref{eq:quartic}.
+\section{The nonzero-trace chart}\label{sec:dim}
+\begin{theorem}
+In the six-coordinate normalized nonzero-trace chart for ternary cubics the rank-drop locus has dimension at most two. The bound is attained in the unfiltered chart by forms of deficient support.
+\end{theorem}
+Rotate and scale the trace to $e_0$ and diagonalize the transverse slice about this axis. In multiset order all tensor entries then read
+\begin{equation}\label{eq:trace}
+        (1-2t,-p-r,-q-s,t+u,0,t-u,p,q,r,s).
+\end{equation}
+The chart includes coincident transverse eigenvalues. Its dimension counts normalized coordinates, before imposing any condition on the jet or on a Hessian lift.
+
+\begin{proof}
+In the order $(t,u,p,q,r,s)$ take the three directions
+\[
+ (1,0,0,0,0,0),\quad (-1,3,2,-3,0,3),\quad(0,1,-1,-3,3,-3)
+\]
+and complete them by the last three coordinate vectors. The leading minor is $-5$. Denote the first three new coordinates by $x$, the remaining base coordinates by $w$, and write the affine symbol as $B(w)+\sum_{i=1}^3x_iA_i$. Homogenize the constant term as $x_0B(w)$.
+
+For a homogeneous linear pencil form the matrix whose rows are its 45 rows multiplied by all monomials of degree $k-1$, with columns indexed by a degree-$k$ monomial and a jet slot. For $\sum_i x_i A_i$ at $k=4$ this is a square matrix of order 450, with determinant 99 modulo 101. Its rational row span contains every degree-four monomial times every jet slot. Replacing the homogeneous rows by their affine counterparts changes each expression only in smaller degree. By induction the module presented by the affine rows over $\mathbb Q[w,x]$ is generated over $\mathbb Q[w]$ by the 600 jet monomials of degrees at most three. Its support, the rank-drop set, is finite over the base because the coordinate algebra modulo the annihilator embeds in the endomorphisms of a finite module over the Noetherian base ring.
+
+Next use the four-variable homogenization at $k=6$. The determinant $F(w)$ of the resulting matrix of order 2520 is 19 modulo 101 at $w=(1,2,3)$. Hence $F$ is a nonzero polynomial in three variables. For any rank-drop point, evaluating the monomials at $(1,x)$ and multiplying by a nonzero kernel vector produces a nonzero vector killed by this matrix. Thus $F(w)=0$ on the image. Finiteness bounds the dimension above by that of this proper hypersurface, at most two. The argument works over $\mathbb C$ and bounds the real dimension as well. On the plane $u=t$, $q=r=s=0$, the cubic is supported on the first two axes. With $n$ the third unit vector, the pure-normal jet $n^{\otimes4}$ lies in the kernel since every contraction with $C$ vanishes. This affine plane attains the bound.
+\end{proof}
+\subsection{Exhaustion of the surface components}
+\begin{theorem}\label{th:surfaces}
+In the complex affine chart \eqref{eq:trace}, the two-dimensional irreducible components of the rank-drop locus are exactly
+\[
+\begin{aligned}
+ P_1 &: t=u,\quad q=r=s=0,\\
+ P_2 &: t=-u,\quad p=q=r=0,\\
+ T &: t=u=0,\quad pr=q^2,\quad ps=qr,\quad qs=r^2 .
+\end{aligned}
+\]
+Every real point on these surfaces forces $J=0$ in the shared-Hessian system. The remaining possible normalized ternary values admitting a nonzero compatible jet form a set of dimension at most one.
+\end{theorem}
+\begin{proof}
+A vector annihilating every slice is orthogonal to the trace, so has the form $(0,n,m)$. Its contraction with \eqref{eq:trace} vanishes exactly when
+\[
+ (t+u)n=(t-u)m=pn+qm=qn+rm=rn+sm=0.
+\]
+A coordinate normal gives one of the planes. If $nm\ne0$, then $t=u=0$ and the three minors of the matrix with rows $(p,q),(q,r),(r,s)$ vanish. Conversely those minors give a nonzero kernel. Their locus $T$ is the irreducible affine cone over the twisted cubic, parametrized by scalar multiples of $(a^3,a^2b,ab^2,b^3)$. Each deficient value admits the pure-normal first jet in the symbol kernel.
+
+We first test these values over the reals. Rotate the support into a fixed plane at the point and use the binary entries $(1-c,b,c,-b)$. The block minors above leave only the pure-normal amplitude $v$ away from $(b,c)=(0,0),(0,1),(\pm1/2,0)$. Row 134 of the differentiated symbol gives $3v^2=0$. The pure cube was treated in the line-removal argument. At $(0,1)$ and $(1/2,0)$ use the integral kernel bases in the supplement. The respective left-null rows of the common Hessian matrix give
+\[
+ 768v_1^2+48v_2^2+12v_3^2=0,\qquad
+ 252288v_1^2+28032v_2^2=0 .
+\]
+Reflection covers the other sign. Positivity forces every amplitude to vanish, including at intersections of the surfaces. Only the value was rotated; all thirty derivative entries were allowed.
+
+It remains to exclude another surface. Homogenize \eqref{eq:trace} with $h$ in place of $1$. In $\mathbb P^6$ take the four-plane with shape vector $hB+xD_1+yD_2+zD_3+wD_4$, where $D_1,D_2,D_3$ are the three directions above,
+\[
+ B=(0,0,0,1,2,3),\qquad D_4=(2,-1,3,2,-2,1).
+\]
+Project from the three-plane $w-2h=0$ inside this four-plane to $\mathbb P^2$. On the center the degree-six multiples of the symbol rows span all 2520 degree-six jet monomials (full rank modulo 101). Hence the center misses the projective rank locus. The projection on that locus is finite: a positive-dimensional projective fiber would meet the center, a hyperplane in its fiber four-plane.
+
+Consider the row module $M$ presented as the quotient of the free module on the thirty jet slots by the symbol rows. Its support is the rank locus and its fiber dimension at a shape is the nullity of the symbol. On the chosen four-plane set $w-2h=1$. Reducing the row multiples by degree through six leaves 630 generators; every degree-six slot reduces to smaller degree. The four variable multiplications therefore have representative matrices on these generators. Their commutators and right multiples by the variable matrices are relations in $M$. A selected minor of order 595 in these relations has determinant 14 modulo 101. All reduction pivots are units at 101, so the same choices lift over $\mathbb Q$. Thus the length of this section is at most $630-595=35$. The notebook and construction program in \cite{probes} specify all pivots and compute the following intersections by rational elimination.
+
+At $h=1$ the planes give one point each, and the cone gives three distinct points, with eliminant $311w^3-6152w^2+30496w-5872$. At $h=0$ set $w=1$, since the center is disjoint. The binary flattening condition and the scalar Gram condition have coprime irreducible eliminants of degrees ten and five in $z$. Each root determines $x,y$ uniquely, and each eliminant has a real root. These fifteen geometric points lie on harmonic surfaces of generic nullity at least two. Indeed, by Theorem~\ref{th:harm} a real root belongs to the projective rotation orbit of the corresponding binary harmonic or product representative. Each complex orbit closure is defined over $\mathbb Q$ and has dimension three (the projective stabilizers preserve the distinct factor lines and are finite). The nullity bound persists on the closure, which also contains the conjugate points. Cutting by the chart hyperplane $C_{012}=0$ leaves a component of dimension at least two through each point, and finiteness of projection bounds its dimension by two.
+
+Finally the finite pushforward of the sheaf presented by the symbol has generic rank at most its fiber dimension on the tested four-plane, hence at most 35. Every reduced surface maps onto the base with degree equal to its projective degree, since the projection is linear with disjoint center. The number of distinct section points on a surface is at most this degree. Its contribution to generic rank is at least its degree times its generic nullity, with scheme multiplicities only increasing the contribution. Assign each of the fifteen harmonic points to one surface containing it. The harmonic surfaces lie at infinity and contribute at least $2\cdot15$; the three affine closures contribute at least five. This exhausts 35, so an additional surface is impossible. Removing $P_1,P_2,T$ leaves at most curves and isolated points. Theorem~\ref{th:harm} covers the nonzero trace-free values.
+\end{proof}
+
+\subsection{Testing the remaining fibers}
+There is a smaller membership test on each fiber when only $t$ varies. Write $L=tA+B$, where $A$ is the injective axial harmonic symbol. Choose 30 independent rows $I$ of $A$ and denote the complementary rows by $R$. Put
+\[
+ T=-A_I^{-1}B_I,\qquad E=B_R+A_RT .
+\]
+The kernel equations become $TJ=tJ$ and $EJ=0$. By Cayley--Hamilton the intersection of $\ker(ET^j)$ for $0\le j\le29$ is the largest $T$-invariant subspace of $\ker E$. Its real eigenvalues are exactly the exceptional real parameters on this fiber. For a surviving vector, a real lift exists exactly if $q(J)$ lies in the column space of $S(C)$. On corank one $\operatorname{adj}(L^\top L)$ is a positive multiple of $JJ^\top$ for a chosen generator. Substitution into the quadratic expression for $q$ eliminates that generator up to scale. Appending this residual to a basis of the columns of $S$ gives a Gram determinant whose vanishing tests compatibility. Higher corank requires testing the real eigenspace.
+
+In dimension three, the possible values at points where both $C$ and $DC$ are nonzero are full-support indecomposable cubics with nonzero trace, outside the resolved symmetry families. For instance the axial pencil has only the two finite exceptional values $0,3$, and the common-Hessian conditions at both give the square of the single kernel coordinate. With threefold rotational symmetry, a nonaxial form in the complex null basis has entries $(1,0,0,0,b,0,a-2b,0,0,1)$ after normalizing the extreme coefficients. Its trace is $a$ along the axis. Polynomial row identities eliminate all 30 jet coordinates for $a\ne0$. The trace-free case follows from Theorem~\ref{th:harm}. Any remaining real candidate lies on a component of dimension at most one in the normalized chart. Whether any such value admits a nonzero jet with one common Hessian remains open.
+
+\section{Scope of the certificates}
+The companion Lean modules import the standard library and compile with Lean 4.36.0. The 55 audited declarations are distributed as 14 for the planar and diagonal calculations, 23 for the higher-dimensional reductions, 12 for the harmonic and incidence calculations, and six for the nonzero-trace chart. The last six check the unique decomposition $P=H+|X|^2\Delta P/10$ with $H$ harmonic, the support equations, the normal square implication, the two exceptional square identities, and the graded Jacobian minor for the split family $3XY^2+kZ^3$. This count includes auxiliary results on higher jets and matrix means. The planar certificate takes the actual contraction and its differentiated equation in normalized coordinates. The splitting certificates reconstruct the finite support matrices and verify row identities. On the marked harmonic chart the certificates eliminate each jet coordinate after earlier coordinates vanish. At exceptional representatives the certificates check kernels and the residual square identities. For the dimension bound, the kernel checks modular row representations of $x_i^4J_j$ for the leading equations and $x_0^6J_j$ at the specified translated base. Direct modular elimination separately checks the two determinant residues.
+
+The section-length bound and rational eliminants in Theorem~\ref{th:surfaces} use exact computer algebra. The degree comparison, the endpoint argument, passage from normalized frames to real orbits, density of locally constant flattening rank and the finite-module dimension argument are written proofs. The verification script checks the proposition type of every audited name after a fresh kernel replay. It also reconstructs the tabulated ranks and the determinant controls and checks the benchmark against its archived values. The accompanying source supplement contains the exact certificates, their construction programs and the research notebooks.
+
+
+\appendix
+\section{Reconstructing the finite calculations}\label{sec:replay}
+All matrix orderings in this appendix use zero-based indices. To build $L(C)$ in an orthonormal frame, set one component of the derivative tensor equal to one and the others to zero, extending by symmetry in the last three slots. Evaluate the right side of \eqref{eq:quartic} as a polynomial in the formal components of $h$. Read the coefficient of each monomial once, in lexicographic order of its sorted multiset. This gives one column. In a null frame raise an index with the inverse Gram matrix at each contraction. Equivalently, pair slot $j$ with slot $2-j$. The following details allow the two real harmonic square identities to be verified with rational arithmetic alone.
+
+\subsection{Two explicit rows on the shared-Hessian system}
+For the binary harmonic representative take the jet in Section~\ref{sec:shared} as the first basis vector and the slot vector $e_{29}$ as the second. For the product representative normalize $C_{012}=1$, so that its polynomial is $6xyz$. Write $e_i$ for the $i$th unit jet column. Its two columns in the kernel basis are
+\begin{align*}
+ J_0={}&(-e_0-e_3-3e_5+e_{11}+e_{16}+3e_{18})/2-e_{22}+e_{27},\\
+ J_1={}&(e_0-3e_3+7e_5-7e_{11}-3e_{16}-5e_{18})/2+4e_{22}+e_{29}.
+\end{align*}
+Here the subscripts on $J_0,J_1$ enumerate basis vectors. Number the rows of the stacked system by $45w+i$, with $i$ the quartic row index. Specify a rational row $y$ by a list of its indices and a list of its nonzero entries in the same order. For the binary harmonic value these lists are
+\[
+ (0,3,16,60,134),\qquad
+ (1/297,-5/594,1/108,-1/33,1/3).
+\]
+For the product value the indices are $(0,3,5,10,12,14,16,21,23,60)$ and the entries are
+\[
+ (6190/2457,-34/273,-20/273,10/819,10/819,10/819,
+  172/819,-10/819,-10/819,2/9).
+\]
+In either case multiplication yields $yS=0$ and $yq(z_0J_0+z_1J_1)=z_0^2+z_1^2$. To build $S$, repeat $L(C)$ on each derivative slice and identify columns with the same unordered derivative pair and cubic multiset. To build the three columns representing $q$, evaluate on each basis vector and polarize their sum to extract the mixed coefficient. Thus each asserted square can be checked without an ideal-membership computation.
+
+\subsection{Reproducing the weighted row test}
+Let $r$ stand for the output index followed by a quartic multiset, and $j$ for a derivative index followed by a cubic multiset. Assign shifts $1+\sum r_i$ and $\sum j_i$ respectively. At total weight $k$ form the coefficient matrix of every row multiplied by every monomial of weight $k-1-\sum r_i$ in the chart variables. Its columns are indexed by pairs (surviving jet coordinate, parameter monomial). For each surviving coordinate $J_j$, test membership of a target monomial times $J_j$ in this rational row span. If the target has a multiplier nonvanishing throughout the branch, erase that coordinate from subsequent systems. Keeping the row multipliers gives an integer identity after clearing denominators. On the first open set the targets use powers of $b$, on the second powers of $d$, and after $c=a^2+w$ they use monomials in $a,w$. The seven row certificates in the ternary module include the corresponding axial, threefold and split tests. The accompanying sources give the complete integer multipliers and the coefficient reconstructions \cite{probes}.
+
+\section{A companion computation on positive matrices}
+The matrix example that motivates the dual-midpoint problem admits an independent numerical comparison. For positive-definite $A,B$ the geometric mean $X$ is the positive solution of $XA^{-1}X=B$. Inverting gives $XB^{-1}X=A$. Hence replacing the pair by its arithmetic and harmonic means preserves $X$ because conjugating the inverse harmonic mean by $X$ gives the arithmetic mean. After whitening by $A$ both iterates are functions of a single positive matrix. In a scalar eigendirection $ab=g^2$ is invariant and $r=(a-g)/(a+g)$ changes to $r^2$ at each step. This accounts for the quadratic convergence of Nakamura's arithmetic--harmonic iteration \cite{nakamura,nielsen}.
+
+We compare the iteration with the SVD implementation of Iannazzo's relative Cholesky polar-factor method \cite[Algorithm~5.2]{iannazzo}, written here with lower triangular factors. Compute $A=LL^\top$, $B=RR^\top$ and the SVD $L^{-1}R=U\Sigma V^\top$. Then
+\[
+                            X=(LU)\Sigma(LU)^\top .
+\]
+Indeed $XA^{-1}X=L U\Sigma^2U^\top L^\top=B$, and $X$ is positive. Computing the singular values of the relative factor avoids explicitly squaring it to obtain the spectrum of the whitened product.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.88\linewidth]{fig3_spd256_geometric_mean_benchmark.pdf}
+\caption{Archived CPU times on the same synthetic $\operatorname{SPD}(256)$ pair with individual condition numbers $10^6$. Each bar is a median over five warm complete calls on an Apple M1 Max in float64.}\label{fig:spd}
+\end{figure}
+The two eigenbases are obtained by QR factorization of successive Gaussian draws from one generator seeded with 951. The plotted pair is the last in the loop over sizes $32,64,128,256$ and, within each size, condition numbers $10^2,10^4,10^6$. Each input has a geometric spectrum from one to the given condition number. The direct eigen method diagonalizes the input and the symmetrized whitened matrix. The iteration uses Cholesky solves. Its stopping index is the first arithmetic iterate within $10^{-12}$ of the Cholesky--SVD reference in relative Frobenius norm. The process requested one Accelerate thread. Reference formation for the accuracy comparison, external error checks and random input generation are excluded from method timing. The direct SVD bar times the reference algorithm itself.
+
+In Figure~\ref{fig:spd} the iteration takes 13 steps. Cholesky--SVD takes 8.67 ms, direct eigen decomposition takes 12.79 ms, and arithmetic--harmonic iteration takes 22.79 ms. The direct eigen formula differs from the SVD reference by $1.08\times10^{-8}$ in relative Frobenius norm. The reference is itself a floating-point evaluation. The comparison measures complete calls on this pair and supplies no assertion of a uniform speed advantage.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
