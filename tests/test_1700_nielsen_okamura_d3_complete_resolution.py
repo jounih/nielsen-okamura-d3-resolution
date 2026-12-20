@@ -64,6 +64,30 @@ def test_key_fibers_and_fiber_lifting_joint_eigenspaces():
     assert lift["T_emb_on_L1"]["joint_eigenspace_dim"] == 2
 
 
+def test_c_iso_r0_eq_4_mod_p_split():
+    p1700 = importlib.import_module("analysis.1700_nielsen_okamura_d3_complete_resolution")
+    res = p1700.verify_c_iso_r0_eq_4_mod_p_split()
+    assert res["p_split"] == 33595469
+    assert res["basepoint_L1"] == [4672684, 14018059]
+    assert res["P1_h_mod_p"] != 0 and res["P2_h_mod_p"] != 0
+    assert res["T_cubic_deg"] == 3 and res["T_cubic_squarefree_and_finite"] is True
+    assert res["Harm_gram_deg_squarefree"] == (5, True)
+    assert res["Harm_bin_deg_squarefree"] == (10, True)
+    assert res["shared_gcd_deg"] == 1
+    assert res["char0_r0_upper_bound"] == 4
+
+
+def test_mod_10007_minors_and_unit_pivots():
+    p1700 = importlib.import_module("analysis.1700_nielsen_okamura_d3_complete_resolution")
+    res = p1700.verify_mod_10007_minors_and_unit_pivots()
+    assert res["unit_pivot_block_sizes"] == [45, 180, 450, 900, 1575, 2520]
+    assert res["deg_D1_L1"] == 2865
+    assert res["deg_gcd_D1_D2"] == 1455
+    assert res["accidental_factor"] == "U + 5719"
+    assert res["D3_at_4288_2864"] == 7668
+    assert res["deg_gcd_D1_D2_D3"] == 1454
+
+
 def test_five_curve_H_sneaky_exclusions():
     p1700 = importlib.import_module("analysis.1700_nielsen_okamura_d3_complete_resolution")
     res = p1700.verify_five_curve_H_sneaky_exclusions()
@@ -71,7 +95,11 @@ def test_five_curve_H_sneaky_exclusions():
     assert res["Q1_Q2_smooth_fibers_dim_affine"] == [(36, 6), (36, 6)]
     assert res["T_emb_normal_rank"] == 5
     assert res["T_emb_deg2_normal_minors_rank"] == 10
-    assert res["T_pmi_normal_ranks"] == {"dt_du": 3, "dk_w": 3, "w_keep": 2, "deg3_w_minors": 4}
+    assert res["T_emb_all_14_quad_minors_rank"] == 14
+    assert res["T_emb_full_Z7_20_quad_minors_rank"] == 18
+    tpmi = res["T_pmi_exact_Qi_right_inverse_certs"]
+    assert tpmi["regime_A_exponents"] == {"dt": 4, "du": 2, "w1": 6, "w2": 6}
+    assert tpmi["regime_B_dk_exponents"] == {"dt": 2, "du": 2, "w1": 3, "w2": 3}
     ciso = res["C_iso_exact_Q_certs"]
     assert ciso["h5_nilpotent_Q0"]["nilpotent_Q_slots"] == 185
     assert ciso["Harm_gram_rank"] == 30 and ciso["Harm_bin_rank"] == 30

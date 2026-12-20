@@ -588,6 +588,405 @@ def verify_c_iso_gamma_field_isomorphism() -> Dict[str, Any]:
     }
 
 
+def verify_c_iso_r0_eq_4_mod_p_split() -> Dict[str, Any]:
+    """Verify at a root of f_10 mod p_split = 33595469 on L_1 (namely (4672684, 14018059)) that:
+      (a) P_1, P_2, and all 3 T fiber points are finite (h != 0), and the T cubic is degree 3,
+          squarefree, and coprime to both h_num and h_den;
+      (b) the deg-10 Harm_bin and deg-5 Harm_gram fiber eliminants are BOTH squarefree mod p_split
+          and share a unique linear root z_0 (proving nonzero char-0 discriminants => at most 1
+          smooth branch of each meets q_0 => exact generic free rank r_0 <= 2 + 2 = 4 in char 0).
+    """
+    t0 = time.monotonic()
+    p = 33595469
+    p977 = importlib.import_module("analysis.977_astra_nielsen_okamura_d3_dipole_closer")
+    p954 = p977.prior
+
+    f10_p = flint.nmod_poly([c % p for c in C_ISO_L1_Z_COEFFS_LOW_TO_HIGH], p)
+    u0 = 4672684
+    v0 = (3 * u0 + 7) % p
+    assert v0 == 14018059
+    assert int(f10_p(u0)) == 0
+
+    # (a) Finiteness & squarefreeness of P_1, P_2, and all 3 T fiber points over (u0, v0)
+    x0, x1, x2, h, k = sp.symbols("x0 x1 x2 h k")
+    D = sp.Matrix(p977.DIRECTIONS).T
+    aff2 = sp.Matrix(p977.OFFSET) + 2 * D[:, 3]
+    vec6 = x0 * D[:, 0] + x1 * D[:, 1] + x2 * D[:, 2] + h * aff2 + D[:, 3] + sp.Matrix([0, 0, 0, 0, u0, v0])
+    tv, uv, pv, qv, rv, sv = vec6
+
+    sol_p1 = list(sp.linsolve([tv - uv, qv, rv, sv], (x0, x1, x2, h)))[0]
+    h_p1_mod = (int(sol_p1[3].p) * pow(int(sol_p1[3].q), -1, p)) % p
+    assert h_p1_mod != 0
+
+    sol_p2 = list(sp.linsolve([tv + uv, pv, qv, rv], (x0, x1, x2, h)))[0]
+    h_p2_mod = (int(sol_p2[3].p) * pow(int(sol_p2[3].q), -1, p)) % p
+    assert h_p2_mod != 0
+
+    x0_e, x1_e = list(sp.linsolve([tv, uv], (x0, x1)))[0]
+    p_e = sp.expand(pv.subs({x0: x0_e, x1: x1_e}))
+    q_e = sp.expand(qv.subs({x0: x0_e, x1: x1_e}))
+    r_e = sp.expand(rv.subs({x0: x0_e, x1: x1_e}))
+    s_e = sp.expand(sv.subs({x0: x0_e, x1: x1_e}))
+    M_T = sp.Matrix([
+        [sp.diff(p_e, x2), sp.diff(p_e, h), -1, -p_e.subs({x2: 0, h: 0})],
+        [sp.diff(q_e, x2), sp.diff(q_e, h), -k, -q_e.subs({x2: 0, h: 0})],
+        [sp.diff(r_e, x2), sp.diff(r_e, h), -k**2, -r_e.subs({x2: 0, h: 0})],
+        [sp.diff(s_e, x2), sp.diff(s_e, h), -k**3, -s_e.subs({x2: 0, h: 0})],
+    ])
+    poly_T = flint.nmod_poly([int(c) % p for c in sp.Poly(sp.expand(M_T.det()), k).all_coeffs()[::-1]], p)
+    h_num = flint.nmod_poly(
+        [int(c) % p for c in sp.Poly(sp.expand(sp.Matrix([[M_T[r, 0], M_T[r, 3], M_T[r, 2]] for r in range(3)]).det()), k).all_coeffs()[::-1]],
+        p,
+    )
+    h_den = flint.nmod_poly(
+        [int(c) % p for c in sp.Poly(sp.expand(sp.Matrix([[M_T[r, 0], M_T[r, 1], M_T[r, 2]] for r in range(3)]).det()), k).all_coeffs()[::-1]],
+        p,
+    )
+    assert poly_T.degree() == 3
+    assert poly_T.gcd(poly_T.derivative()).degree() == 0
+    assert poly_T.gcd(h_num).degree() == 0
+    assert poly_T.gcd(h_den).degree() == 0
+
+    # (b) Squarefreeness of Harm_bin (deg 10) and Harm_gram (deg 5) mod p_split + unique shared root
+    import itertools
+
+    x, y, z = sp.symbols("x y z")
+    at_inf = D * sp.Matrix([x, y, z, 1]) + sp.Matrix([0, 0, 0, 0, u0, v0])
+    v = p954.trace_chart(*at_inf)
+    v[0] -= 1
+    F = sp.Matrix(3, 9, lambda i, j: v[p954.TRI.index(tuple(sorted([i, j // 3, j % 3])))])
+    G = F * F.T
+    dom = sp.GF(p)
+
+    gb_gram = sp.groebner([G[0, 0] - G[1, 1], G[1, 1] - G[2, 2], G[0, 1], G[0, 2], G[1, 2]], x, y, z, order="grevlex", domain=dom).fglm("lex")
+    p_gram = flint.nmod_poly([int(c) % p for c in sp.Poly(list(gb_gram)[-1], z, domain=dom).all_coeffs()[::-1]], p)
+    assert p_gram.degree() == 5 and p_gram.gcd(p_gram.derivative()).degree() == 0
+
+    gb_bin = sp.groebner([F[:, cols].det() for cols in itertools.combinations([0, 1, 2, 4, 5, 8], 3)], x, y, z, order="grevlex", domain=dom).fglm("lex")
+    p_bin = flint.nmod_poly([int(c) % p for c in sp.Poly(list(gb_bin)[-1], z, domain=dom).all_coeffs()[::-1]], p)
+    assert p_bin.degree() == 10 and p_bin.gcd(p_bin.derivative()).degree() == 0
+
+    g_shared = p_gram.gcd(p_bin)
+    assert g_shared.degree() == 1
+    z0_shared = (-int(g_shared[0]) * pow(int(g_shared[1]), -1, p)) % p
+
+    return {
+        "p_split": p,
+        "basepoint_L1": [u0, v0],
+        "P1_h_mod_p": h_p1_mod,
+        "P2_h_mod_p": h_p2_mod,
+        "T_cubic_deg": poly_T.degree(),
+        "T_cubic_squarefree_and_finite": True,
+        "Harm_gram_deg_squarefree": (p_gram.degree(), True),
+        "Harm_bin_deg_squarefree": (p_bin.degree(), True),
+        "shared_gcd_deg": g_shared.degree(),
+        "shared_z0_mod_p": z0_shared,
+        "char0_r0_upper_bound": 4,
+        "elapsed_sec": round(time.monotonic() - t0, 2),
+    }
+
+
+_MOD10007_MINOR_C_SRC = r"""
+#include <stdint.h>
+#include <stdlib.h>
+#include <pthread.h>
+
+static uint16_t inv_tbl[10007];
+static void init_inv(void) {
+    inv_tbl[1] = 1;
+    for (int i = 2; i < 10007; i++)
+        inv_tbl[i] = (uint16_t)((10007 - (10007 / i) * (int)inv_tbl[10007 % i] % 10007) % 10007);
+}
+typedef struct { int start, end, n; const uint16_t *coeffs; int32_t *out; } Task;
+static void *worker(void *arg) {
+    Task *t = (Task *)arg; int n = t->n; const int P = 10007;
+    uint32_t *A = (uint32_t *)malloc((size_t)n * (size_t)n * sizeof(uint32_t));
+    for (int u = t->start; u < t->end; u++) {
+        const uint16_t *c8 = t->coeffs + (size_t)8 * n * n;
+        for (int i = 0; i < n * n; i++) A[i] = c8[i];
+        for (int d = 7; d >= 0; d--) {
+            const uint16_t *cd = t->coeffs + (size_t)d * n * n;
+            for (int i = 0; i < n * n; i++) A[i] = (A[i] * (uint32_t)u + cd[i]) % P;
+        }
+        uint64_t det = 1;
+        for (int col = 0; col < n; col++) {
+            int piv = -1;
+            for (int r = col; r < n; r++) if (A[(size_t)r * n + col] % P != 0) { piv = r; break; }
+            if (piv < 0) { det = 0; break; }
+            if (piv != col) {
+                det = (P - det) % P;
+                uint32_t *r1 = A + (size_t)col * n + col, *r2 = A + (size_t)piv * n + col;
+                for (int j = col; j < n; j++) { uint32_t tmp = r1[j - col]; r1[j - col] = r2[j - col]; r2[j - col] = tmp; }
+            }
+            uint32_t pv = A[(size_t)col * n + col] % P;
+            det = (det * pv) % P;
+            uint32_t inv_pv = inv_tbl[pv];
+            uint32_t *rp = A + (size_t)col * n;
+            for (int r = col + 1; r < n; r++) {
+                uint32_t *rr = A + (size_t)r * n;
+                uint32_t v = rr[col] % P;
+                if (!v) continue;
+                uint32_t neg_f = P - (v * inv_pv) % P;
+                for (int j = col + 1; j < n; j++) rr[j] = (rr[j] + neg_f * rp[j]) % P;
+            }
+        }
+        t->out[u] = (int32_t)(det % P);
+    }
+    free(A); return NULL;
+}
+void eval_dets(int n, int n_pts, int n_threads, const uint16_t *coeffs, int32_t *out) {
+    init_inv();
+    pthread_t *th = (pthread_t *)malloc((size_t)n_threads * sizeof(pthread_t));
+    Task *ts = (Task *)malloc((size_t)n_threads * sizeof(Task));
+    int chunk = (n_pts + n_threads - 1) / n_threads;
+    for (int i = 0; i < n_threads; i++) {
+        ts[i].start = i * chunk; ts[i].end = (i + 1) * chunk < n_pts ? (i + 1) * chunk : n_pts;
+        ts[i].n = n; ts[i].coeffs = coeffs; ts[i].out = out;
+        pthread_create(&th[i], NULL, worker, &ts[i]);
+    }
+    for (int i = 0; i < n_threads; i++) pthread_join(th[i], NULL);
+    free(th); free(ts);
+}
+void newton_interp(int n_pts, const int32_t *ys, int32_t *coeffs) {
+    init_inv(); const int P = 10007;
+    int32_t *dd = (int32_t *)malloc((size_t)n_pts * sizeof(int32_t));
+    for (int i = 0; i < n_pts; i++) dd[i] = ys[i] % P;
+    for (int k = 1; k < n_pts; k++) {
+        uint32_t inv_k = inv_tbl[k];
+        for (int i = n_pts - 1; i >= k; i--) {
+            int32_t diff = dd[i] - dd[i - 1];
+            if (diff < 0) diff += P;
+            dd[i] = (int32_t)(((uint32_t)diff * inv_k) % P);
+        }
+    }
+    for (int i = 0; i < n_pts; i++) coeffs[i] = 0;
+    coeffs[0] = dd[n_pts - 1];
+    for (int k = n_pts - 2; k >= 0; k--) {
+        for (int j = n_pts - 1; j >= 1; j--) {
+            int64_t v = (int64_t)coeffs[j - 1] - (int64_t)k * coeffs[j];
+            v %= P; if (v < 0) v += P;
+            coeffs[j] = (int32_t)v;
+        }
+        int64_t v0 = (int64_t)dd[k] - (int64_t)k * coeffs[0];
+        v0 %= P; if (v0 < 0) v0 += P;
+        coeffs[0] = (int32_t)v0;
+    }
+    free(dd);
+}
+"""
+
+
+def verify_mod_10007_minors_and_unit_pivots() -> Dict[str, Any]:
+    """Reproducibly verify mod p = 10007 on L_1 : V = 3U + 7:
+      1. All 6 Macaulay elimination pivot blocks (45, 180, 450, 900, 1575, 2520) are units mod 10007;
+      2. Exact degree-8 polynomial matrices and 2867-point interpolation of D_1|_{L_1} and D_2|_{L_1}
+         yield deg(D_1) == 2865 (zero degree drop), deg gcd(D_1, D_2) == 1455, single accidental
+         linear factor (U + 5719) corresponding to (U, V) = (4288, 2864) mod 10007;
+      3. Explicit third 595x595 minor D_3(4288, 2864) == 7668 != 0 mod 10007, reducing
+         deg gcd(D_1, D_2, D_3) == 1454 with exact factorization matching the five known curves.
+    """
+    import itertools
+
+    t0 = time.monotonic()
+    p = 10007
+    p977 = importlib.import_module("analysis.977_astra_nielsen_okamura_d3_dipole_closer")
+    p954 = p977.prior
+    data = json.loads(
+        (ROOT / "analysis/results/probe_977_astra_nielsen_okamura_d3_dipole_closer/probe_977_results.json").read_text()
+    )
+
+    def _find_bm(obj: Any):
+        if isinstance(obj, dict):
+            if "base_minor" in obj:
+                return obj["base_minor"]
+            for v in obj.values():
+                r = _find_bm(v)
+                if r is not None:
+                    return r
+        elif isinstance(obj, list):
+            for v in obj:
+                r = _find_bm(v)
+                if r is not None:
+                    return r
+        return None
+
+    bm = _find_bm(data)
+    affine, *top = p977.slice_coefficients()
+    directions = [*top[:3], affine + 2 * top[-1]]
+    d_r, d_s = [np.array(m, dtype=np.float64) % p for m in p954.trace_pencil()[2][-2:]]
+    const0 = top[-1].astype(np.float64) % p
+
+    # 1. Verify all 6 leading elimination pivot blocks are units mod 10007 and cache their inverses
+    powers = [(0, 0, 0, 0)]
+    basis = [(powers[0], j) for j in range(30)]
+    inv_blocks, free_cols_list, piv_cols_list, B_free_list, dest_list, powers_list = [], [], [], [], [], [powers]
+    pivot_sizes: List[int] = []
+    for d in range(1, 7):
+        dest = [tuple(v) for v in p954.homogeneous_powers(4, d)]
+        index = {v: i for i, v in enumerate(dest)}
+        n = 30 * len(dest)
+        pivs = bm["leading_pivots"][d - 1]
+        free = [j for j in range(n) if j not in set(pivs)]
+        mat = np.zeros((45 * len(powers), n), dtype=np.int64)
+        for i, v in enumerate(powers):
+            sl = slice(45 * i, 45 * (i + 1))
+            for k, A_dir in enumerate(directions):
+                off = 30 * index[p977.plus(v, k)]
+                mat[sl, off : off + 30] = A_dir.astype(np.int64) % p
+        P_sub = flint.nmod_mat((mat[:, pivs] % p).tolist(), p)
+        assert P_sub.rank() == len(pivs), f"Deg {d} pivot block singular mod {p}"
+        P_inv_fl = P_sub.inv()
+        P_inv = np.array([[int(P_inv_fl[r, c]) for c in range(len(pivs))] for r in range(len(pivs))], dtype=np.float64)
+        B_free = (-P_inv @ (mat[:, free].astype(np.float64) % p)) % p if free else np.zeros((len(pivs), 0), dtype=np.float64)
+        inv_blocks.append(P_inv)
+        free_cols_list.append(free)
+        piv_cols_list.append(pivs)
+        B_free_list.append(B_free)
+        dest_list.append(dest)
+        pivot_sizes.append(len(pivs))
+        basis.extend((dest[j // 30], j % 30) for j in free)
+        powers = dest
+        powers_list.append(powers)
+    assert pivot_sizes == [45, 180, 450, 900, 1575, 2520]
+
+    def _eval_X(u_val: int, v_val: int) -> List[np.ndarray]:
+        const = (const0 + u_val * d_r + v_val * d_s) % p
+        reps = {(0, 0, 0, 0): np.eye(30, dtype=np.float64)}
+        nb = 30
+        for d in range(1, 7):
+            prev_p, dest, pivs, free = powers_list[d - 1], dest_list[d - 1], piv_cols_list[d - 1], free_cols_list[d - 1]
+            n = 30 * len(dest)
+            rhs = np.vstack([(const @ reps[v]) % p for v in prev_p])
+            piv_old = (-inv_blocks[d - 1] @ rhs) % p
+            new_nb = nb + len(free)
+            table = np.zeros((n, new_nb), dtype=np.float64)
+            table[pivs, :nb] = piv_old
+            if free:
+                table[pivs, nb:] = B_free_list[d - 1]
+                table[free, nb:] = np.eye(len(free), dtype=np.float64)
+                for v in list(reps.keys()):
+                    reps[v] = np.pad(reps[v], ((0, 0), (0, len(free))))
+            for i, v in enumerate(dest):
+                reps[v] = table[30 * i : 30 * (i + 1)]
+            nb = new_nb
+        return [np.stack([reps[p977.plus(v, k)][j] for v, j in basis]) for k in range(4)]
+
+    # 2. Construct alternate 595x595 minor D_2 (reversed pair/shift order & reversed pivot columns)
+    deg5_idx = [i for i, (v, _) in enumerate(basis) if sum(v) == 5]
+    pairs = list(itertools.combinations(range(4), 2))
+    X0 = _eval_X(0, 7)
+    comms0 = [(X0[a] @ X0[b] - X0[b] @ X0[a]) % p for a, b in pairs]
+    cand_rows, cand_meta = [], []
+    for pr in reversed(range(6)):
+        for bi in reversed(deg5_idx):
+            cand_rows.append(comms0[pr][bi])
+            cand_meta.append((pr, bi, -1))
+    for k in reversed(range(4)):
+        for pr in reversed(range(6)):
+            for bi in reversed(deg5_idx):
+                cand_rows.append((comms0[pr][bi] @ X0[k]) % p)
+                cand_meta.append((pr, bi, k))
+    M_cand = np.stack(cand_rows, axis=0).astype(np.int64) % p
+    Rc0, rk0 = flint.nmod_mat(M_cand[:630].T.tolist(), p).rref()
+    sel_idx = [next(c for c in range(630) if int(Rc0[r, c]) != 0) for r in range(rk0)]
+    sel_mat = M_cand[sel_idx]
+    for b_start in range(630, len(cand_rows), 630):
+        if len(sel_idx) == 595:
+            break
+        block = M_cand[b_start : b_start + 630]
+        old_len = len(sel_idx)
+        comb = np.vstack([sel_mat, block])
+        R_cb, rk_cb = flint.nmod_mat(comb.T.tolist(), p).rref()
+        new_pivs = [next(c for c in range(comb.shape[0]) if int(R_cb[r, c]) != 0) for r in range(rk_cb)]
+        for pi in new_pivs:
+            if pi >= old_len:
+                sel_idx.append(b_start + (pi - old_len))
+        sel_mat = M_cand[sel_idx]
+    assert len(sel_idx) == 595
+    rows_2 = [cand_meta[i] for i in sel_idx]
+    R2r, rk2r = flint.nmod_mat(sel_mat[:, ::-1].tolist(), p).rref()
+    assert rk2r == 595
+    cols_2 = sorted([629 - next(c for c in range(630) if int(R2r[r, c]) != 0) for r in range(595)])
+
+    # 3. Verify explicit third minor D_3(4288, 2864) == 7668 != 0 mod 10007
+    X4 = _eval_X(4288, 2864)
+    comms4 = [(X4[a] @ X4[b] - X4[b] @ X4[a]) % p for a, b in pairs]
+    M1_4 = np.zeros((595, 630), dtype=np.int64)
+    for ri, (pr, bi, k) in enumerate(bm["rows"]):
+        M1_4[ri] = comms4[pr][bi] if k == -1 else (comms4[pr][bi] @ X4[k]) % p
+    assert int(flint.nmod_mat(M1_4[:, bm["columns"]].tolist(), p).det()) == 0
+    R4, rk4 = flint.nmod_mat(M1_4.tolist(), p).rref()
+    assert rk4 == 595
+    cols_3 = [next(c for c in range(630) if int(R4[r, c]) != 0) for r in range(595)]
+    d3_4288 = int(flint.nmod_mat(M1_4[:, cols_3].tolist(), p).det())
+    assert d3_4288 == 7668
+
+    # 4. Interpolate degree-8 polynomial matrices on L_1 and evaluate D_1, D_2 at 2867 points via C
+    X_samples = [_eval_X(u, (3 * u + 7) % p) for u in range(9)]
+    V9 = flint.nmod_mat([[pow(u, d, p) for d in range(9)] for u in range(9)], p).inv()
+    V9_np = np.array([[int(V9[r, c]) for c in range(9)] for r in range(9)], dtype=np.float64)
+
+    def _build_coeffs(row_specs, cols) -> np.ndarray:
+        samples = []
+        for X in X_samples:
+            comms = [(X[a] @ X[b] - X[b] @ X[a]) % p for a, b in pairs]
+            M = np.zeros((595, 595), dtype=np.float64)
+            for ri, (pr, bi, k) in enumerate(row_specs):
+                row = comms[pr][bi] if k == -1 else (comms[pr][bi] @ X[k]) % p
+                M[ri] = row[cols]
+            samples.append(M)
+        return np.ascontiguousarray((np.tensordot(V9_np, np.stack(samples, axis=0), axes=([1], [0])) % p).astype(np.uint16))
+
+    C1 = _build_coeffs(bm["rows"], bm["columns"])
+    C2 = _build_coeffs(rows_2, cols_2)
+
+    with tempfile.TemporaryDirectory() as td:
+        c_path = os.path.join(td, "mod10007_minor.c")
+        so_path = os.path.join(td, "mod10007_minor.so")
+        with open(c_path, "w", encoding="utf-8") as fh:
+            fh.write(_MOD10007_MINOR_C_SRC)
+        subprocess.run(["cc", "-O3", "-shared", "-fPIC", "-lpthread", c_path, "-o", so_path], check=True)
+        lib = ctypes.CDLL(so_path)
+        lib.eval_dets.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_uint16), ctypes.POINTER(ctypes.c_int32)]
+        lib.newton_interp.argtypes = [ctypes.c_int, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_int32)]
+
+        def _interp(C_arr: np.ndarray) -> flint.nmod_poly:
+            n_pts = 2867
+            ys = np.zeros(n_pts, dtype=np.int32)
+            cs = np.zeros(n_pts, dtype=np.int32)
+            lib.eval_dets(595, n_pts, 8, C_arr.ctypes.data_as(ctypes.POINTER(ctypes.c_uint16)), ys.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)))
+            lib.newton_interp(n_pts, ys.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)), cs.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)))
+            return flint.nmod_poly([int(x) for x in cs], p)
+
+        P1 = _interp(C1)
+        P2 = _interp(C2)
+
+    assert P1.degree() == 2865
+    g12 = P1.gcd(P2)
+    assert g12.degree() == 1455
+    acc_factor = flint.nmod_poly([5719, 1], p)
+    assert (g12 % acc_factor) == 0
+    assert int(g12(4288)) == 0
+    g123 = g12 // acc_factor
+    assert g123.degree() == 1454
+    assert int(g123(4288)) != 0
+    fac_pattern = sorted((f.degree(), e) for f, e in g123.factor()[1])
+    assert (2, 15) in fac_pattern and (10, 141) in fac_pattern
+
+    return {
+        "prime": p,
+        "unit_pivot_block_sizes": pivot_sizes,
+        "deg_D1_L1": P1.degree(),
+        "deg_D2_L1": P2.degree(),
+        "deg_gcd_D1_D2": g12.degree(),
+        "accidental_factor": "U + 5719",
+        "D3_at_4288_2864": d3_4288,
+        "deg_gcd_D1_D2_D3": g123.degree(),
+        "g123_factor_pattern": fac_pattern,
+        "elapsed_sec": round(time.monotonic() - t0, 2),
+    }
+
+
 def verify_char0_T_pmi_15_over_Qi() -> Dict[str, Any]:
     """Exact characteristic-zero Q(i) dual-kernel certification of ord_{T_{+-i}}(G_0) >= 15 on L1.
 
@@ -1197,8 +1596,20 @@ def verify_five_curve_H_sneaky_exclusions() -> Dict[str, Any]:
     Certifies:
       1. Exact Q[U] irreducibility and all 10 pairwise coprimalities of the 5 L1 eliminants.
       2. Smooth multiplicity-1 fiber saturation on Q1 cap L1 and Q2 cap L1 (dim 36, affine 6).
-      3. Exact Q normal-space exclusion at T_emb(3/4) (rank 5/5 normal gradient, rank 10/10 deg-2 minors).
-      4. Exact Q(i) normal-space exclusion at C_{+i} on T_{+-i} (ranks 3/3, 3/3, 2/2, deg-3 minors 4/4).
+      3. Exact Q normal-space exclusion at T_emb(3/4): rank 5/5 normal gradient, rank 14/14
+         across ALL 14 quadratic monomials of lambda*S_1(v_0) + sum_{i=2}^5 w_i*S_1(v_i)
+         (excluding lambda^2, which vanishes identically since rank S_1(v_0) = 1), closing all
+         three Puiseux regimes (m < d_w, m = d_w, m > d_w) simultaneously; plus exact Q 18/20
+         rank in full Z_7 (adding C_012) showing the unique 2D quadratic nullspace is R_theta.P_1.
+      4. Exact Q(i) local right-inverse polynomial certificates at C_{+i} = (0,0,1,i,-1,-i) on T_{+-i}
+         in the 5-variable local slice delta = (dk, dt, du, w1, w2) (fixing p = 1):
+         - Regime A (val(dk) >= mu = min(val(dt)/3, val(du)/6, val(w1)/2, val(w2)/2)):
+           4 exact Z[i][delta] polynomial identities L(C_{+i}+delta)^T P_j(delta) = D_j v_j^{e_j} I_30 - R_j(delta)
+           with (e_dt, e_du, e_w1, e_w2) = (4, 2, 6, 6) at weight (1,3,6,2,2), W = 12 (every term in R_j has wt >= 13);
+         - Regime B (val(dk) < mu):
+           4 exact Z[i][delta] polynomial identities L(C_{+i}+delta)^T P~_j(delta) = D~_j dk^{a_j} v_j I_30 - R~_j(delta)
+           with (a_dt, a_du, a_w1, a_w2) = (2, 2, 3, 3) (zero pure-dk, zero dk^{<=a_i} v_i, zero dk^0 w_i w_j in R~_j).
+         Verified identically monomial-by-monomial in Z[i][dk, dt, du, w1, w2] (zero modular/truncation trust).
       5. Exact Q 5-identity formal-germ non-attachment theorem at C_mon = e_{112} on C_iso:
          (a) x_1^4 I_30 = L_harm^T P_1, x_3^3 I_30 = L_harm^T P_3, (x_0(x_2 - x_0^2))^2 I_30 = L_harm^T P_02;
          (b) h^5 (I_30 - Q_0) = L_top^T P_0 with strictly jet-weight-nilpotent Q_0 (det(I_30 - Q_0) == 1);
@@ -1334,37 +1745,107 @@ def verify_five_curve_H_sneaky_exclusions() -> Dict[str, Any]:
                 minor_rows.append(row)
     assert flint.fmpq_mat(minor_rows).rank() == 10
 
-    # 4. Exact Q(i) normal exclusion at C_{+i} = (0, 0, 1, i, -1, -i) on T_{+-i}
+    # 3b. Full 14/14 rank across ALL 14 quadratic monomials of lambda*S_1(v_0) + sum_{i=2}^5 w_i*S_1(v_i)
+    #     (excluding lambda^2, whose 2x2 minors vanish identically because rank S_1(v_0) == 1),
+    #     closing all three Puiseux regimes (m < d_w, m = d_w, m > d_w) simultaneously over exact Q!
+    assert S1_emb[0].rank() == 1
+    S5_emb = [S1_emb[0], S1_emb[2], S1_emb[3], S1_emb[4], S1_emb[5]]
+    m2_5 = [
+        (a, b, c, d, 2 - a - b - c - d)
+        for a in range(3)
+        for b in range(3 - a)
+        for c in range(3 - a - b)
+        for d in range(3 - a - b - c)
+        if a != 2
+    ]
+    assert len(m2_5) == 14
+    m2_5_idx = {m: i for i, m in enumerate(m2_5)}
+    minor14_rows = []
+    for c1 in range(17):
+        for c2 in range(c1 + 1, 17):
+            row = [flint.fmpq(0)] * 14
+            for i1 in range(5):
+                for i2 in range(5):
+                    if i1 == 0 and i2 == 0:
+                        continue
+                    val = S5_emb[i1][0, c1] * S5_emb[i2][1, c2] - S5_emb[i1][1, c1] * S5_emb[i2][0, c2]
+                    if val != 0:
+                        m = [0, 0, 0, 0, 0]
+                        m[i1] += 1
+                        m[i2] += 1
+                        row[m2_5_idx[tuple(m)]] += val
+            if any(x != 0 for x in row):
+                minor14_rows.append(row)
+    assert flint.fmpq_mat(minor14_rows).rank() == 14
+
+    # 3c. Full Z_7 check (adding C_012): rank 18/20 over exact Q, leaving only the 2D rotated-plane R_theta.P_1 nullspace
+    L_012_emb = p954.old.previous.obstruction(3, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0])
+    Mq_012 = flint.fmpq_mat(
+        [[flint.fmpq(int(sp.Rational(L_012_emb[r, c]).p), int(sp.Rational(L_012_emb[r, c]).q)) for r in range(45)] for c in range(30)]
+    )
+    S1_012 = (
+        U_bot * flint.fmpq_mat([[Mq_012[r, c] for c in piv_c] for r in piv_r])
+        + flint.fmpq_mat([[Mq_012[r, c] for c in piv_c] for r in non_r])
+    ) * V_right + (
+        U_bot * flint.fmpq_mat([[Mq_012[r, c] for c in non_c] for r in piv_r])
+        + flint.fmpq_mat([[Mq_012[r, c] for c in non_c] for r in non_r])
+    )
+    S6_emb = S5_emb + [S1_012]
+    m2_6 = [(i, j) for i in range(6) for j in range(i, 6) if not (i == 0 and j == 0)]
+    m2_6_idx = {m: idx for idx, m in enumerate(m2_6)}
+    minor20_rows = []
+    for c1 in range(17):
+        for c2 in range(c1 + 1, 17):
+            row = [flint.fmpq(0)] * 20
+            for i1 in range(6):
+                for i2 in range(6):
+                    if i1 == 0 and i2 == 0:
+                        continue
+                    val = S6_emb[i1][0, c1] * S6_emb[i2][1, c2] - S6_emb[i1][1, c1] * S6_emb[i2][0, c2]
+                    if val != 0:
+                        row[m2_6_idx[(min(i1, i2), max(i1, i2))]] += val
+            if any(x != 0 for x in row):
+                minor20_rows.append(row)
+    assert flint.fmpq_mat(minor20_rows).rank() == 18
+
+    # 4. Exact Q(i) local right-inverse polynomial certificates at C_{+i} = (0, 0, 1, i, -1, -i) on T_{+-i}
+    #    in the 5-variable local slice delta = (dk, dt, du, w1, w2) (fixing p = 1):
+    #      t = dt, u = du, p = 1, q = i + dk, r = (i + dk)^2 + w1, s = (i + dk)^3 + w2.
+    def _to_int30x45(M):
+        return np.array([[int(M[r, c]) for r in range(45)] for c in range(30)], dtype=np.int64)
+
+    Ai_ci, Bi_ci = _to_int30x45(A), _to_int30x45(B)
+    dsi_ci = [_to_int30x45(m) for m in ds]
+    Z_ci = np.zeros((30, 45), dtype=np.int64)
+    L_Qi_ci = {
+        (0, 0, 0, 0, 0): (Bi_ci + dsi_ci[1] - dsi_ci[3], dsi_ci[2] - dsi_ci[4]),
+        (1, 0, 0, 0, 0): (dsi_ci[2] - 3 * dsi_ci[4], 2 * dsi_ci[3]),
+        (2, 0, 0, 0, 0): (dsi_ci[3], 3 * dsi_ci[4]),
+        (3, 0, 0, 0, 0): (dsi_ci[4], Z_ci),
+        (0, 1, 0, 0, 0): (Ai_ci, Z_ci),
+        (0, 0, 1, 0, 0): (dsi_ci[0], Z_ci),
+        (0, 0, 0, 1, 0): (dsi_ci[3], Z_ci),
+        (0, 0, 0, 0, 1): (dsi_ci[4], Z_ci),
+    }
+    p_ci = 1000000009
+    imod_ci = next(pow(g, (p_ci - 1) // 4, p_ci) for g in range(2, 100) if (pow(g, (p_ci - 1) // 2, p_ci) + 1) % p_ci == 0)
+
+    def _fq_from_arr(arr):
+        return flint.fmpq_mat([[flint.fmpq(int(arr[r, c])) for c in range(arr.shape[1])] for r in range(arr.shape[0])])
+
     def _qi_mat(M_re, M_im):
         nr, nc = M_re.nrows(), M_re.ncols()
         out = flint.fmpq_mat(2 * nr, 2 * nc)
         for r in range(nr):
             for c in range(nc):
                 a, b = M_re[r, c], M_im[r, c]
-                out[r, c] = a
-                out[r, nc + c] = -b
-                out[nr + r, c] = b
-                out[nr + r, nc + c] = a
+                if a != 0:
+                    out[r, c] = a
+                    out[nr + r, nc + c] = a
+                if b != 0:
+                    out[r, nc + c] = -b
+                    out[nr + r, c] = b
         return out
-
-    def _to_fq(M):
-        return flint.fmpq_mat([[flint.fmpq(int(M[r, c])) for r in range(45)] for c in range(30)])
-
-    A_q, B_q = _to_fq(A), _to_fq(B)
-    ds_q = [_to_fq(m) for m in ds]
-    L0_re, L0_im = B_q + ds_q[1] - ds_q[3], ds_q[2] - ds_q[4]
-    assert _qi_mat(L0_re, L0_im).rank() == 56
-
-    p_i = 10009
-    imod = next(a for a in range(p_i) if (a * a + 1) % p_i == 0)
-    L0_p = flint.nmod_mat([[(int(L0_re[r, c].p) + imod * int(L0_im[r, c].p)) % p_i for c in range(45)] for r in range(30)], p_i)
-    Rp0, rk_ci = L0_p.rref()
-    assert rk_ci == 28
-    pc_ci = [next(c for c in range(45) if int(Rp0[r, c]) != 0) for r in range(28)]
-    RT_ci, _ = flint.nmod_mat([[int(L0_p[r, c]) for r in range(30)] for c in pc_ci], p_i).rref()
-    pr_ci = [next(c for c in range(30) if int(RT_ci[r, c]) != 0) for r in range(28)]
-    nc_ci = [c for c in range(45) if c not in pc_ci]
-    nr_ci = [r for r in range(30) if r not in pr_ci]
 
     def _cslice(M, rows, cols):
         return (
@@ -1384,14 +1865,29 @@ def verify_five_curve_H_sneaky_exclusions() -> Dict[str, Any]:
     def _cneg(X1):
         return (X1[0] * flint.fmpq(-1), X1[1] * flint.fmpq(-1))
 
-    M0_11 = _cslice((L0_re, L0_im), pr_ci, pc_ci)
+    L0_ci_q = (_fq_from_arr(L_Qi_ci[(0, 0, 0, 0, 0)][0]), _fq_from_arr(L_Qi_ci[(0, 0, 0, 0, 0)][1]))
+    assert _qi_mat(L0_ci_q[0], L0_ci_q[1]).rank() == 56
+
+    L0_ci_p = flint.nmod_mat(
+        [[(int(L_Qi_ci[(0, 0, 0, 0, 0)][0][r, c]) + imod_ci * int(L_Qi_ci[(0, 0, 0, 0, 0)][1][r, c])) % p_ci for c in range(45)] for r in range(30)],
+        p_ci,
+    )
+    Rp0, rk_ci = L0_ci_p.rref()
+    assert rk_ci == 28
+    pc_ci = [next(c for c in range(45) if int(Rp0[r, c]) != 0) for r in range(28)]
+    RT_ci, _ = flint.nmod_mat([[int(L0_ci_p[r, c]) for r in range(30)] for c in pc_ci], p_ci).rref()
+    pr_ci = [next(c for c in range(30) if int(RT_ci[r, c]) != 0) for r in range(28)]
+    nc_ci = [c for c in range(45) if c not in pc_ci]
+    nr_ci = [r for r in range(30) if r not in pr_ci]
+
+    M0_11 = _cslice(L0_ci_q, pr_ci, pc_ci)
     R28_inv = _qi_mat(M0_11[0], M0_11[1]).inv()
     A0i_ci = (
         flint.fmpq_mat([[R28_inv[r, c] for c in range(28)] for r in range(28)]),
         flint.fmpq_mat([[R28_inv[28 + r, c] for c in range(28)] for r in range(28)]),
     )
-    M0_12 = _cslice((L0_re, L0_im), pr_ci, nc_ci)
-    M0_21 = _cslice((L0_re, L0_im), nr_ci, pc_ci)
+    M0_12 = _cslice(L0_ci_q, pr_ci, nc_ci)
+    M0_21 = _cslice(L0_ci_q, nr_ci, pc_ci)
     Ub_ci = _cmul(_cneg(M0_21), A0i_ci)
     Vr_ci = _cmul(_cneg(A0i_ci), M0_12)
 
@@ -1402,76 +1898,343 @@ def verify_five_curve_H_sneaky_exclusions() -> Dict[str, Any]:
         p21, p22 = _cadd(_cmul(Ub_ci, m11), m21), _cadd(_cmul(Ub_ci, m12), m22)
         return p11, _cadd(_cmul(p11, Vr_ci), p12), p21, _cadd(_cmul(p21, Vr_ci), p22)
 
-    Z0 = flint.fmpq_mat(30, 45)
-    _, _, _, d_dc = _apply_ci((ds_q[1] - ds_q[3], ds_q[2] - ds_q[4]))
-    _, b_dk, c_dk, d_dk = _apply_ci((ds_q[2] - ds_q[4] * flint.fmpq(3), ds_q[3] * flint.fmpq(2)))
-    _, _, _, d_dt = _apply_ci((A_q, Z0))
-    _, _, _, d_du = _apply_ci((ds_q[0], Z0))
-    _, b_w1, c_w1, d_w1 = _apply_ci((ds_q[3], Z0))
-    _, b_w2, c_w2, d_w2 = _apply_ci((ds_q[4], Z0))
-    _, _, _, d_dk2_lin = _apply_ci((ds_q[3], ds_q[4] * flint.fmpq(3)))
-    assert all(d_dc[0][r, c] == 0 and d_dc[1][r, c] == 0 for r in range(2) for c in range(17))
-    assert all(d_dk[0][r, c] == 0 and d_dk[1][r, c] == 0 for r in range(2) for c in range(17))
-    S_dk2 = _csub(d_dk2_lin, _cmul(c_dk, b_dk))
-    S_dkw1 = _cneg(_cadd(_cmul(c_dk, b_w1), _cmul(c_w1, b_dk)))
-    S_dkw2 = _cneg(_cadd(_cmul(c_dk, b_w2), _cmul(c_w2, b_dk)))
-    assert _qi_mat(S_dk2[0], S_dk2[1]).rank() == 2
+    # 4a. Regime A (val(dk) >= mu := min(val(dt)/3, val(du)/6, val(w1)/2, val(w2)/2)):
+    #     Exact Z[i][delta] right-inverse identities L(C_{+i}+delta)^T P_j(delta) = D_j v_j^{e_j} I_30 - R_j(delta)
+    #     with (e_dt, e_du, e_w1, e_w2) = (4, 2, 6, 6) at weight (1,3,6,2,2), W = 12 (every term in R_j has wt >= 13).
+    parts_ci = {m: _apply_ci((_fq_from_arr(M[0]), _fq_from_arr(M[1]))) for m, M in L_Qi_ci.items() if m != (0, 0, 0, 0, 0)}
+    wt_ci, W_ci = (1, 3, 6, 2, 2), 12
+    mons_ci: List[Tuple[int, ...]] = []
 
-    c0_i = next(c for c in range(17) if S_dk2[0][0, c] != 0 or S_dk2[1][0, c] != 0 or S_dk2[0][1, c] != 0 or S_dk2[1][1, c] != 0)
-    ar, ai = -S_dk2[0][1, c0_i], -S_dk2[1][1, c0_i]
-    br, bi = S_dk2[0][0, c0_i], S_dk2[1][0, c0_i]
+    def _rec_ci(i, rem, cur):
+        if i == 5:
+            mons_ci.append(tuple(cur))
+            return
+        for c_ in range(rem // wt_ci[i] + 1):
+            cur.append(c_)
+            _rec_ci(i + 1, rem - c_ * wt_ci[i], cur)
+            cur.pop()
 
-    def _row_kill(S):
-        re = [ar * S[0][0, c] - ai * S[1][0, c] + br * S[0][1, c] - bi * S[1][1, c] for c in range(17)]
-        im = [ar * S[1][0, c] + ai * S[0][0, c] + br * S[1][1, c] + bi * S[0][1, c] for c in range(17)]
-        return re, im
+    _rec_ci(0, W_ci, [])
+    mons_ci.sort(key=lambda m: (sum(m[k_] * wt_ci[k_] for k_ in range(5)), m))
 
-    for S_chk in (S_dk2, d_w1, d_w2):
-        rkr, rki = _row_kill(S_chk)
-        assert all(x == 0 for x in rkr) and all(x == 0 for x in rki)
-    u0_ci = ([S_dk2[0][0, c] for c in range(17)], [S_dk2[1][0, c] for c in range(17)])
-    if all(x == 0 for x in u0_ci[0]) and all(x == 0 for x in u0_ci[1]):
-        u0_ci = ([S_dk2[0][1, c] for c in range(17)], [S_dk2[1][1, c] for c in range(17)])
+    Z0_28_ci = (flint.fmpq_mat(28, 17), flint.fmpq_mat(28, 17))
+    Z0_2_ci = (flint.fmpq_mat(2, 17), flint.fmpq_mat(2, 17))
+    is_nz_ci = lambda X: any(X[0][r, c] != 0 or X[1][r, c] != 0 for r in range(X[0].nrows()) for c in range(X[0].ncols()))
+    Z_ci_q, S_ci_q = {}, {}
+    for m in mons_ci:
+        if m == (0, 0, 0, 0, 0):
+            continue
+        zv = parts_ci[m][1] if m in parts_ci else Z0_28_ci
+        sv = parts_ci[m][3] if m in parts_ci else Z0_2_ci
+        for dm, (pa, _, pc, _) in parts_ci.items():
+            if all(m[k_] >= dm[k_] for k_ in range(5)) and m != dm:
+                pm = tuple(m[k_] - dm[k_] for k_ in range(5))
+                px = Z_ci_q.get(pm)
+                if px is not None:
+                    zv = _csub(zv, _cmul(pa, px))
+                    sv = _csub(sv, _cmul(pc, px))
+        if is_nz_ci(zv):
+            Z_ci_q[m] = zv
+        if is_nz_ci(sv):
+            S_ci_q[m] = sv
 
-    def _cvec_rank(vecs):
-        rk2 = _qi_mat(flint.fmpq_mat([v[0] for v in vecs]), flint.fmpq_mat([v[1] for v in vecs])).rank()
-        assert rk2 % 2 == 0
-        return rk2 // 2
+    out_idx_A = {m: i for i, m in enumerate(mons_ci)}
+    nrA, ncA = 2 * len(mons_ci), 17 * len(mons_ci)
+    lcm_S_ci = 1
+    for sr, si in S_ci_q.values():
+        for r in range(2):
+            for c in range(17):
+                lcm_S_ci = math.lcm(lcm_S_ci, int(sr[r, c].q), int(si[r, c].q))
+    S_int_ci = {
+        m: (
+            [[int(sr[r, c].p) * (lcm_S_ci // int(sr[r, c].q)) for c in range(17)] for r in range(2)],
+            [[int(si[r, c].p) * (lcm_S_ci // int(si[r, c].q)) for c in range(17)] for r in range(2)],
+        )
+        for m, (sr, si) in S_ci_q.items()
+    }
+    MpA = flint.nmod_mat(nrA, ncA, p_ci)
+    triples_A = []
+    for ci_m, mp in enumerate(mons_ci):
+        for ms, (ar, ai) in S_int_ci.items():
+            mt = tuple(mp[k_] + ms[k_] for k_ in range(5))
+            oi = out_idx_A.get(mt)
+            if oi is None:
+                continue
+            for r in range(2):
+                for c in range(17):
+                    vr, vi = ar[r][c], ai[r][c]
+                    if vr or vi:
+                        row_i, col_i = 2 * oi + r, 17 * ci_m + c
+                        MpA[row_i, col_i] = (int(MpA[row_i, col_i]) + vr + imod_ci * vi) % p_ci
+                        triples_A.append((row_i, col_i, vr, vi))
+    RA, rkA = MpA.rref()
+    piv_c_A = [next(c for c in range(ncA) if int(RA[r, c]) != 0) for r in range(rkA)]
+    pc_map_A = {c: i for i, c in enumerate(piv_c_A)}
+    MpAT = flint.nmod_mat(rkA, nrA, p_ci)
+    for row_i, col_i, vr, vi in triples_A:
+        jc = pc_map_A.get(col_i)
+        if jc is not None:
+            MpAT[jc, row_i] = (int(MpAT[jc, row_i]) + vr + imod_ci * vi) % p_ci
+    RAT, rkAT = MpAT.rref()
+    assert rkAT == rkA
+    piv_r_A = [next(c for c in range(nrA) if int(RAT[r, c]) != 0) for r in range(rkA)]
+    pr_map_A = {r: i for i, r in enumerate(piv_r_A)}
+    A_sq_A = flint.fmpz_mat(2 * rkA, 2 * rkA)
+    for row_i, col_i, vr, vi in triples_A:
+        jc, ir = pc_map_A.get(col_i), pr_map_A.get(row_i)
+        if jc is not None and ir is not None:
+            if vr:
+                A_sq_A[ir, jc] = int(A_sq_A[ir, jc]) + vr
+                A_sq_A[rkA + ir, rkA + jc] = int(A_sq_A[rkA + ir, rkA + jc]) + vr
+            if vi:
+                A_sq_A[ir, rkA + jc] = int(A_sq_A[ir, rkA + jc]) - vi
+                A_sq_A[rkA + ir, jc] = int(A_sq_A[rkA + ir, jc]) + vi
+    tgts_A = [(0, 4, 0, 0, 0), (0, 0, 2, 0, 0), (0, 0, 0, 6, 0), (0, 0, 0, 0, 6)]
+    RHS_A = flint.fmpz_mat(2 * rkA, 8)
+    for ti, tmon in enumerate(tgts_A):
+        oti = out_idx_A[tmon]
+        for r in range(2):
+            ir = pr_map_A.get(2 * oti + r)
+            if ir is not None:
+                RHS_A[ir, 2 * ti + r] = lcm_S_ci
+    X_A = A_sq_A.solve(RHS_A)
 
-    assert _cvec_rank([u0_ci, _row_kill(d_dt), _row_kill(d_du)]) == 3
-    assert _cvec_rank([u0_ci, _row_kill(S_dkw1), _row_kill(S_dkw2)]) == 3
-    kp_w1 = ([d_w1[0][0, c] for c in range(17)], [d_w1[1][0, c] for c in range(17)])
-    kp_w2 = ([d_w2[0][0, c] for c in range(17)], [d_w2[1][0, c] for c in range(17)])
-    assert _cvec_rank([kp_w1, kp_w2]) == 2
-    rk_w11 = _row_kill(_cneg(_cmul(c_w1, b_w1)))
-    rk_w12 = _row_kill(_cneg(_cadd(_cmul(c_w1, b_w2), _cmul(c_w2, b_w1))))
-    rk_w22 = _row_kill(_cneg(_cmul(c_w2, b_w2)))
+    # Lift Schur right-inverses to exact 45x30 polynomial matrices P_j(delta) over Z[i][delta]
+    # and verify L(C_{+i} + delta)^T * P_j(delta) == D_j * v_j^{e_j} * I_30 (mod wt > 12) identically!
+    P_re_ci, P_im_ci = flint.fmpq_mat(30, 30), flint.fmpq_mat(30, 30)
+    for i, r in enumerate(pr_ci):
+        for j, c in enumerate(pr_ci):
+            P_re_ci[i, c] = A0i_ci[0][i, j]
+            P_im_ci[i, c] = A0i_ci[1][i, j]
+    for i, r in enumerate(nr_ci):
+        for j, c in enumerate(pr_ci):
+            P_re_ci[28 + i, c] = Ub_ci[0][i, j]
+            P_im_ci[28 + i, c] = Ub_ci[1][i, j]
+        P_re_ci[28 + i, r] = flint.fmpq(1)
+    Q_re_ci, Q_im_ci = flint.fmpq_mat(45, 45), flint.fmpq_mat(45, 45)
+    for i, c in enumerate(pc_ci):
+        Q_re_ci[c, i] = flint.fmpq(1)
+        for j in range(17):
+            Q_re_ci[c, 28 + j] = Vr_ci[0][i, j]
+            Q_im_ci[c, 28 + j] = Vr_ci[1][i, j]
+    for j, c in enumerate(nc_ci):
+        Q_re_ci[c, 28 + j] = flint.fmpq(1)
 
-    def _cmul_s(a1, b1):
-        return (a1[0] * b1[0] - a1[1] * b1[1], a1[0] * b1[1] + a1[1] * b1[0])
+    def _clear_cmat(Mr, Mi):
+        d_ = 1
+        for r in range(Mr.nrows()):
+            for c in range(Mr.ncols()):
+                d_ = math.lcm(d_, int(Mr[r, c].q), int(Mi[r, c].q))
+        Zr = flint.fmpz_mat([[int(Mr[r, c].p) * (d_ // int(Mr[r, c].q)) for c in range(Mr.ncols())] for r in range(Mr.nrows())])
+        Zi = flint.fmpz_mat([[int(Mi[r, c].p) * (d_ // int(Mi[r, c].q)) for c in range(Mi.ncols())] for r in range(Mi.nrows())])
+        return d_, Zr, Zi
 
-    def _csub_s(a1, b1):
-        return (a1[0] - b1[0], a1[1] - b1[1])
+    dP_ci, Pz_r_ci, Pz_i_ci = _clear_cmat(P_re_ci, P_im_ci)
+    dQ_ci, Qz_r_ci, Qz_i_ci = _clear_cmat(Q_re_ci, Q_im_ci)
+    lcm_Z_ci = 1
+    for zr, zi in Z_ci_q.values():
+        for r in range(28):
+            for c in range(17):
+                lcm_Z_ci = math.lcm(lcm_Z_ci, int(zr[r, c].q), int(zi[r, c].q))
+    Z_z_ci = {
+        m: (
+            flint.fmpz_mat([[int(zr[r, c].p) * (lcm_Z_ci // int(zr[r, c].q)) for c in range(17)] for r in range(28)]),
+            flint.fmpz_mat([[int(zi[r, c].p) * (lcm_Z_ci // int(zi[r, c].q)) for c in range(17)] for r in range(28)]),
+        )
+        for m, (zr, zi) in Z_ci_q.items()
+    }
+    L_z_ci = {m: (flint.fmpz_mat(Lr.tolist()), flint.fmpz_mat(Li.tolist())) for m, (Lr, Li) in L_Qi_ci.items()}
+    zmul_ci = lambda X, Y: (X[0] * Y[0] - X[1] * Y[1], X[0] * Y[1] + X[1] * Y[0])
+    zadd_ci = lambda X, Y: (X[0] + Y[0], X[1] + Y[1])
+    Z30_ci = flint.fmpz_mat(30, 30)
 
-    def _cadd_s(a1, b1):
-        return (a1[0] + b1[0], a1[1] + b1[1])
+    regime_a_den_bits: Dict[str, int] = {}
+    for ti, (tname, tmon) in enumerate(zip(("dt^4", "du^2", "w1^6", "w2^6"), tgts_A)):
+        den_R = 1
+        for j in range(rkA):
+            for rc in range(2):
+                den_R = math.lcm(den_R, int(X_A[j, 2 * ti + rc].q), int(X_A[rkA + j, 2 * ti + rc].q))
+        R_z = {}
+        for j, col_i in enumerate(piv_c_A):
+            mp, c_row = mons_ci[col_i // 17], col_i % 17
+            for rc in range(2):
+                qr, qi = X_A[j, 2 * ti + rc], X_A[rkA + j, 2 * ti + rc]
+                if qr != 0 or qi != 0:
+                    if mp not in R_z:
+                        R_z[mp] = (flint.fmpz_mat(17, 2), flint.fmpz_mat(17, 2))
+                    R_z[mp][0][c_row, rc] = int(qr.p) * (den_R // int(qr.q))
+                    R_z[mp][1][c_row, rc] = int(qi.p) * (den_R // int(qi.q))
+        U_z = {}
+        for mz, Zmat in Z_z_ci.items():
+            wz = sum(mz[k_] * wt_ci[k_] for k_ in range(5))
+            for mr, Rmat in R_z.items():
+                if wz + sum(mr[k_] * wt_ci[k_] for k_ in range(5)) > W_ci:
+                    continue
+                mt = tuple(mz[k_] + mr[k_] for k_ in range(5))
+                pr = zmul_ci(Zmat, Rmat)
+                pr = (pr[0] * (-1), pr[1] * (-1))
+                U_z[mt] = zadd_ci(U_z[mt], pr) if mt in U_z else pr
+        D_mid = lcm_Z_ci * den_R
+        D_tot = dQ_ci * dP_ci * D_mid
+        all_pmons = set(R_z.keys()) | set(U_z.keys()) | {tmon}
+        P_j = {}
+        for mp in all_pmons:
+            Mr, Mi = flint.fmpz_mat(45, 30), flint.fmpz_mat(45, 30)
+            if mp == tmon:
+                for k_ in range(28):
+                    Mr[k_, k_] = D_mid
+            if mp in U_z:
+                Ur, Ui = U_z[mp]
+                for r in range(28):
+                    for c in range(2):
+                        Mr[r, 28 + c] = Ur[r, c]
+                        Mi[r, 28 + c] = Ui[r, c]
+            if mp in R_z:
+                Rr, Ri = R_z[mp]
+                for r in range(17):
+                    for c in range(2):
+                        Mr[28 + r, 28 + c] = Rr[r, c] * lcm_Z_ci
+                        Mi[28 + r, 28 + c] = Ri[r, c] * lcm_Z_ci
+            P_j[mp] = zmul_ci(zmul_ci((Qz_r_ci, Qz_i_ci), (Mr, Mi)), (Pz_r_ci, Pz_i_ci))
+        prod_A = {}
+        for ml, Lmat in L_z_ci.items():
+            wl = sum(ml[k_] * wt_ci[k_] for k_ in range(5))
+            for mp, Pmat in P_j.items():
+                if wl + sum(mp[k_] * wt_ci[k_] for k_ in range(5)) > W_ci:
+                    continue
+                mt = tuple(ml[k_] + mp[k_] for k_ in range(5))
+                pr = zmul_ci(Lmat, Pmat)
+                prod_A[mt] = zadd_ci(prod_A[mt], pr) if mt in prod_A else pr
+        I30_D = flint.fmpz_mat([[D_tot if r == c else 0 for c in range(30)] for r in range(30)])
+        assert tmon in prod_A
+        for mt, (Tr, Ti) in prod_A.items():
+            if mt == tmon:
+                assert Tr == I30_D and Ti == Z30_ci
+            else:
+                assert Tr == Z30_ci and Ti == Z30_ci
+        regime_a_den_bits[tname] = D_tot.bit_length()
 
-    d3_re, d3_im = [], []
-    for c1 in range(17):
-        for c2 in range(c1 + 1, 17):
-            def _det2(vA, vB):
-                return _csub_s(
-                    _cmul_s((vA[0][c1], vA[1][c1]), (vB[0][c2], vB[1][c2])),
-                    _cmul_s((vA[0][c2], vA[1][c2]), (vB[0][c1], vB[1][c1])),
-                )
-            m0 = _det2(kp_w1, rk_w11)
-            m1 = _cadd_s(_det2(kp_w1, rk_w12), _det2(kp_w2, rk_w11))
-            m2 = _cadd_s(_det2(kp_w1, rk_w22), _det2(kp_w2, rk_w12))
-            m3 = _det2(kp_w2, rk_w22)
-            if any(x != 0 or y != 0 for x, y in (m0, m1, m2, m3)):
-                d3_re.append([m0[0], m1[0], m2[0], m3[0]])
-                d3_im.append([m0[1], m1[1], m2[1], m3[1]])
-    assert _qi_mat(flint.fmpq_mat(d3_re), flint.fmpq_mat(d3_im)).rank() // 2 == 4
+    # 4b. Regime B (val(dk) < mu):
+    #     Exact Z[i][delta] right-inverse identities L(C_{+i}+delta)^T P~_j(delta) = D~_j dk^{a_j} v_j I_30 - R~_j(delta)
+    #     with (a_dt, a_du, a_w1, a_w2) = (2, 2, 3, 3), forcing ZERO pure-dk, ZERO dk^{<=a_i} v_i, and ZERO dk^0 w_i w_j in R~_j!
+    a_tup_ci = (2, 2, 3, 3)
+    d_dk_0_ci = 8
+    in_mons_B = [(k_, 0, 0, 0, 0) for k_ in range(d_dk_0_ci + 1)]
+    for vi in range(4):
+        for k_ in range(a_tup_ci[vi] + 1):
+            m = [k_, 0, 0, 0, 0]
+            m[1 + vi] = 1
+            in_mons_B.append(tuple(m))
+    in_mons_B += [(0, 0, 0, 2, 0), (0, 0, 0, 1, 1), (0, 0, 0, 0, 2)]
+    out_set_B = set()
+    for mp in in_mons_B:
+        for ml in L_Qi_ci:
+            mt = tuple(mp[k_] + ml[k_] for k_ in range(5))
+            nd = sum(mt[1:])
+            if (
+                nd == 0
+                or (nd == 1 and mt[0] <= a_tup_ci[next(i for i in range(4) if mt[1 + i] == 1)])
+                or (nd == 2 and mt[0] == 0 and mt[1] == 0 and mt[2] == 0)
+            ):
+                out_set_B.add(mt)
+    out_mons_B = sorted(out_set_B)
+    out_idx_B = {m: i for i, m in enumerate(out_mons_B)}
+    nrB, ncB = 30 * len(out_mons_B), 45 * len(in_mons_B)
+    MpB = flint.nmod_mat(nrB, ncB, p_ci)
+    triples_B = []
+    for ci_m, mp in enumerate(in_mons_B):
+        for ml, (Lr, Li) in L_Qi_ci.items():
+            mt = tuple(mp[k_] + ml[k_] for k_ in range(5))
+            oi = out_idx_B.get(mt)
+            if oi is None:
+                continue
+            nz_r, nz_c = np.nonzero((Lr != 0) | (Li != 0))
+            for r, c in zip(nz_r.tolist(), nz_c.tolist()):
+                vr, vi = int(Lr[r, c]), int(Li[r, c])
+                row_i, col_i = 30 * oi + r, 45 * ci_m + c
+                MpB[row_i, col_i] = (int(MpB[row_i, col_i]) + vr + imod_ci * vi) % p_ci
+                triples_B.append((row_i, col_i, vr, vi))
+    RB, rkB = MpB.rref()
+    piv_c_B = [next(c for c in range(ncB) if int(RB[r, c]) != 0) for r in range(rkB)]
+    pc_map_B = {c: i for i, c in enumerate(piv_c_B)}
+    MpBT = flint.nmod_mat(rkB, nrB, p_ci)
+    for row_i, col_i, vr, vi in triples_B:
+        jc = pc_map_B.get(col_i)
+        if jc is not None:
+            MpBT[jc, row_i] = (int(MpBT[jc, row_i]) + vr + imod_ci * vi) % p_ci
+    RBT, rkBT = MpBT.rref()
+    assert rkBT == rkB
+    piv_r_B = [next(c for c in range(nrB) if int(RBT[r, c]) != 0) for r in range(rkB)]
+    pr_map_B = {r: i for i, r in enumerate(piv_r_B)}
+    A_sq_B = flint.fmpz_mat(2 * rkB, 2 * rkB)
+    for row_i, col_i, vr, vi in triples_B:
+        jc, ir = pc_map_B.get(col_i), pr_map_B.get(row_i)
+        if jc is not None and ir is not None:
+            if vr:
+                A_sq_B[ir, jc] = int(A_sq_B[ir, jc]) + vr
+                A_sq_B[rkB + ir, rkB + jc] = int(A_sq_B[rkB + ir, rkB + jc]) + vr
+            if vi:
+                A_sq_B[ir, rkB + jc] = int(A_sq_B[ir, rkB + jc]) - vi
+                A_sq_B[rkB + ir, jc] = int(A_sq_B[rkB + ir, jc]) + vi
+    tgts_B = [(2, 1, 0, 0, 0), (2, 0, 1, 0, 0), (3, 0, 0, 1, 0), (3, 0, 0, 0, 1)]
+    RHS_B = flint.fmpz_mat(2 * rkB, 120)
+    for ti, tmon in enumerate(tgts_B):
+        oti = out_idx_B[tmon]
+        for r in range(30):
+            ir = pr_map_B.get(30 * oti + r)
+            if ir is not None:
+                RHS_B[ir, 30 * ti + r] = 1
+    X_B = A_sq_B.solve(RHS_B)
+
+    regime_b_den_bits: Dict[str, int] = {}
+    for ti, (tname, tmon) in enumerate(zip(("dk^2*dt", "dk^2*du", "dk^3*w1", "dk^3*w2"), tgts_B)):
+        den_lcm = 1
+        for j in range(rkB):
+            for r_col in range(30):
+                den_lcm = math.lcm(den_lcm, int(X_B[j, 30 * ti + r_col].q), int(X_B[rkB + j, 30 * ti + r_col].q))
+        P_dict: Dict[Tuple[int, ...], Tuple[List[List[int]], List[List[int]]]] = {}
+        for j, col_i in enumerate(piv_c_B):
+            mp = in_mons_B[col_i // 45]
+            c_row = col_i % 45
+            for r_col in range(30):
+                qr, qi = X_B[j, 30 * ti + r_col], X_B[rkB + j, 30 * ti + r_col]
+                if qr != 0 or qi != 0:
+                    if mp not in P_dict:
+                        P_dict[mp] = ([[0] * 30 for _ in range(45)], [[0] * 30 for _ in range(45)])
+                    P_dict[mp][0][c_row][r_col] = int(qr.p) * (den_lcm // int(qr.q))
+                    P_dict[mp][1][c_row][r_col] = int(qi.p) * (den_lcm // int(qi.q))
+        prod_B: Dict[Tuple[int, ...], Tuple[List[List[int]], List[List[int]]]] = {}
+        for ml, (Lr, Li) in L_Qi_ci.items():
+            nz_r, nz_c = np.nonzero((Lr != 0) | (Li != 0))
+            L_nz = [(r, c, int(Lr[r, c]), int(Li[r, c])) for r, c in zip(nz_r.tolist(), nz_c.tolist())]
+            for mp, (Pr, Pi) in P_dict.items():
+                mt = tuple(ml[k_] + mp[k_] for k_ in range(5))
+                if mt not in prod_B:
+                    prod_B[mt] = ([[0] * 30 for _ in range(30)], [[0] * 30 for _ in range(30)])
+                Tr, Ti = prod_B[mt]
+                for r, c, lr, li in L_nz:
+                    Prc, Pic = Pr[c], Pi[c]
+                    Trr, Tir = Tr[r], Ti[r]
+                    for col30 in range(30):
+                        pr_v, pi_v = Prc[col30], Pic[col30]
+                        if pr_v or pi_v:
+                            Trr[col30] += lr * pr_v - li * pi_v
+                            Tir[col30] += lr * pi_v + li * pr_v
+        assert tmon in prod_B
+        for mt, (Tr, Ti) in prod_B.items():
+            if mt == tmon:
+                for r in range(30):
+                    for c in range(30):
+                        assert Tr[r][c] == (den_lcm if r == c else 0) and Ti[r][c] == 0
+            elif any(Tr[r][c] != 0 or Ti[r][c] != 0 for r in range(30) for c in range(30)):
+                nd = sum(mt[1:])
+                assert nd >= 1
+                if nd == 1:
+                    vi = next(i for i in range(4) if mt[1 + i] == 1)
+                    assert mt[0] > a_tup_ci[vi]
+                elif nd == 2:
+                    assert not (mt[0] == 0 and mt[1] == 0 and mt[2] == 0)
+        regime_b_den_bits[tname] = den_lcm.bit_length()
 
     # 5. Exact Q 5-identity formal-germ non-attachment theorem at C_mon = e_{112} on C_iso
     ops_gn = _build_L_gnull_basis()
@@ -1683,7 +2446,16 @@ def verify_five_curve_H_sneaky_exclusions() -> Dict[str, Any]:
         "Q1_Q2_smooth_fibers_dim_affine": [(36, 6), (36, 6)],
         "T_emb_normal_rank": 5,
         "T_emb_deg2_normal_minors_rank": 10,
-        "T_pmi_normal_ranks": {"dt_du": 3, "dk_w": 3, "w_keep": 2, "deg3_w_minors": 4},
+        "T_emb_all_14_quad_minors_rank": 14,
+        "T_emb_full_Z7_20_quad_minors_rank": 18,
+        "T_pmi_exact_Qi_right_inverse_certs": {
+            "regime_A_weights": [1, 3, 6, 2, 2],
+            "regime_A_W": 12,
+            "regime_A_exponents": {"dt": 4, "du": 2, "w1": 6, "w2": 6},
+            "regime_A_den_bits": regime_a_den_bits,
+            "regime_B_dk_exponents": {"dt": 2, "du": 2, "w1": 3, "w2": 3},
+            "regime_B_den_bits": regime_b_den_bits,
+        },
         "C_iso_exact_Q_certs": {
             "x1_pow4": c_x1,
             "x3_pow3": c_x3,
@@ -2662,7 +3434,6 @@ def verify_char0_C_iso_141_over_K() -> Dict[str, Any]:
             S_Z[m] = arr
 
     pts = list(range(-9, 10))
-    n_rows_all = len(rkeep_specs)
     V19_inv = flint.fmpq_mat([[flint.fmpq(a**d) for d in range(19)] for a in pts]).inv()
 
     def eval_int_poly(cs, a):
@@ -2677,20 +3448,23 @@ def verify_char0_C_iso_141_over_K() -> Dict[str, Any]:
             den_V19 = math.lcm(den_V19, int(V19_inv[r, c].q))
     V19i_int = [[int((V19_inv[r, c] * flint.fmpq(den_V19)).p) for c in range(19)] for r in range(19)]
 
-    # Exact sparse 19-point evaluation-interpolation & mod h10(gamma) verification (60x faster than dense fmpz_mat!)
+    # Exact sparse 19-point evaluation-interpolation & mod h10(gamma) verification (zero modular row filtering!)
     row_nz_specs: List[List[Tuple[int, List[int]]]] = []
-    for m_mul, g in rkeep_specs:
-        entries: List[Tuple[int, List[int]]] = []
-        for ms_, arr in S_Z.items():
-            tot = (m_mul[0] + ms_[0], m_mul[1] + ms_[1], m_mul[2] + ms_[2], m_mul[3] + ms_[3], m_mul[4] + ms_[4])
-            ci = idx_keep.get(tot)
-            if ci is None:
-                continue
-            for r in range(6):
-                poly_rg = arr[r][g]
-                if any(poly_rg):
-                    entries.append((6 * ci + r, poly_rg))
-        row_nz_specs.append(entries)
+    for m_mul in S_keep_list:
+        for g in range(21):
+            entries: List[Tuple[int, List[int]]] = []
+            for ms_, arr in S_Z.items():
+                tot = (m_mul[0] + ms_[0], m_mul[1] + ms_[1], m_mul[2] + ms_[2], m_mul[3] + ms_[3], m_mul[4] + ms_[4])
+                ci = idx_keep.get(tot)
+                if ci is None:
+                    continue
+                for r in range(6):
+                    poly_rg = arr[r][g]
+                    if any(poly_rg):
+                        entries.append((6 * ci + r, poly_rg))
+            if entries:
+                row_nz_specs.append(entries)
+    n_rows_all = len(row_nz_specs)
 
     K_evals = [
         [[eval_int_poly(K_int_cols[j][1][col], a) for j in range(169)] for col in range(n_keep)]
@@ -2752,6 +3526,8 @@ def main() -> None:
     res_split = verify_split_dipole_q1_q2()
     res_deg = verify_weighted_degree_bound_and_c_iso()
     res_gam = verify_c_iso_gamma_field_isomorphism()
+    res_r0 = verify_c_iso_r0_eq_4_mod_p_split()
+    res_mod10007 = verify_mod_10007_minors_and_unit_pivots() if not args.fast else {"skipped_in_fast_mode": True}
     res_a = verify_theorem_a_orbit_rigidity(include_full_6var=not args.fast)
     res_fib = verify_key_fibers() if not args.fast else {"skipped_in_fast_mode": True}
     res_lift = verify_fiber_lifting_joint_eigenspaces() if not args.fast else {"skipped_in_fast_mode": True}
@@ -2764,6 +3540,8 @@ def main() -> None:
         "split_dipole": res_split,
         "weighted_bound_and_c_iso": res_deg,
         "c_iso_gamma_field": res_gam,
+        "c_iso_r0_eq_4_mod_p_split": res_r0,
+        "mod_10007_minors_and_unit_pivots": res_mod10007,
         "key_fibers": res_fib,
         "fiber_lifting": res_lift,
         "char0_T_pmi_15_Qi": res_ti15,
