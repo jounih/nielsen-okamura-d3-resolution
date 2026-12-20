@@ -98,7 +98,39 @@ Fix $x\in\Omega$ and $h\in\R^3$, and consider the short $\nabla^\pm$-geodesics $
 \[
   \eta_\pm'' = \mp\varepsilon\,K_{x+\varepsilon\eta_\pm}(\eta_\pm',\eta_\pm'), \qquad \eta_\pm(\pm 1;\varepsilon)=\pm h.
 \]
-Since $K\in C^2$, its first-order Taylor expansion with Peano remainder around $x$ gives $K_{x+\varepsilon\eta}=K_x+\varepsilon(D_\eta K)_x+o(\varepsilon)$ uniformly on compact subsets of $[-1,1]\times\R^3$. Applying the Dirichlet Green operator $G$ on $[-1,1]$ (so $\eta_\pm(\tau)=\tau h \mp \varepsilon G[K_{x+\varepsilon\eta_\pm}(\eta_\pm',\eta_\pm')](\tau)$), standard Picard contraction in $C^1([-1,1])$ gives $\eta_\pm(\tau)=\tau h \pm \frac{\varepsilon}{2}(1-\tau^2)A + \frac{\varepsilon^2}{6}\bigl(\pm(\tau-\tau^3)B + \text{even}(\tau)\bigr) + O(\varepsilon^3)$ where the sign-even $\varepsilon^2$ term cancels upon taking the $\pm$-sum. Substituting into the right-hand side and summing $\eta_+(0;\varepsilon)+\eta_-(0;\varepsilon)$ cancels all odd powers of $\varepsilon$ and the $\varepsilon^2$ term, while the coefficient of $\varepsilon^3$ in $\eta_+(0;\varepsilon)+\eta_-(0;\varepsilon)$ (hence of $\varepsilon^4$ in $M_+(x+\varepsilon h,x-\varepsilon h)+M_-(x+\varepsilon h,x-\varepsilon h)-2x$) equals $\frac{1}{12}(L(C(x))\,DC(x))(h)+o(1)$ by the same Dirichlet Green evaluation as in~\cite[\S2]{helminen2026prior}. Dividing by $\varepsilon^4$ and letting $\varepsilon\to 0$ yields $L(C)\,DC\equiv 0$ on $\Omega$. Since $C\in C^2$, the map $x\mapsto L(C(x))\,DC(x)$ is $C^1$ on $\Omega$; differentiating once in each fixed basis vector $w\in\{0,1,2\}$ by the product rule and invoking Schwarz's theorem $D_w D_u C = D_u D_w C$ yields~\eqref{eq:hessian} everywhere on $\Omega$.
+Let $G$ be the Dirichlet Green operator on $[-1,1]$ ($(Gf)''=f$, $(Gf)(\pm 1)=0$), so $G[1](\tau)=(\tau^2-1)/2$, $G[\tau](\tau)=(\tau^3-\tau)/6$, and $G[\tau^2](\tau)=(\tau^4-1)/12$, and the BVP is the fixed-point equation
+\[
+  \eta_\pm(\tau;\varepsilon) = \tau h \mp \varepsilon\,G\bigl[K_{x+\varepsilon\eta_\pm}(\eta_\pm',\eta_\pm')\bigr](\tau).
+\]
+For sufficiently small $|\varepsilon|$, this operator has Lipschitz constant $O(|\varepsilon|)$ on a $C^1([-1,1])$-ball around $\tau\mapsto\tau h$, yielding a unique small solution $\eta_\pm(\cdot;\varepsilon)\in C^2([-1,1])$. By endpoint reversal, $\tilde\eta_\pm(\tau;\varepsilon):=-\eta_\pm(-\tau;-\varepsilon)$ satisfies the exact same ODE and boundary conditions $\tilde\eta_\pm(\pm 1;\varepsilon)=\pm h$, so uniqueness gives $\eta_\pm(\tau;-\varepsilon)=-\eta_\pm(-\tau;\varepsilon)$. Evaluating at $\tau=0$, each rescaled midpoint $\eta_\pm(0;\varepsilon)$ is \emph{odd} in $\varepsilon$ (hence the physical midpoint sum $M_+(x+\varepsilon h,x-\varepsilon h)+M_-(x+\varepsilon h,x-\varepsilon h)-2x=\varepsilon(\eta_+(0;\varepsilon)+\eta_-(0;\varepsilon))$ is \emph{even} in $\varepsilon$).
+
+Since $K\in C^2$, its second-order Taylor expansion with Peano remainder at $x$ reads
+\[
+  K_{x+\varepsilon\eta} = K_x + \varepsilon\,(D_\eta K)_x + \tfrac{1}{2}\varepsilon^2\,(D^2_{\eta,\eta}K)_x + o(\varepsilon^2)
+\]
+uniformly on bounded subsets of $\R^3$. Substituting the cubic truncation $\widehat{\eta}_\pm(\tau;\varepsilon):=\tau h + \varepsilon u_1^\pm(\tau) + \varepsilon^2 u_2^\pm(\tau) + \varepsilon^3 u_3^\pm(\tau)$ into the fixed-point map leaves a uniform $C^1$-residual of $o(\varepsilon^3)$, so the $O(|\varepsilon|)$-contraction estimate gives $\|\eta_\pm - \widehat{\eta}_\pm\|_{C^1([-1,1])}=o(\varepsilon^3)$, with
+\[
+  u_1^\pm(\tau) = \mp G[A](\tau) = \pm\frac{1-\tau^2}{2}\,A, \qquad
+  u_2^\pm(\tau) = \mp G\bigl[\tau B \mp 2\tau K_x(h,A)\bigr](\tau) = \frac{\tau^3-\tau}{6}\bigl(2K_x(h,A)\mp B\bigr),
+\]
+where $A=K_x(h,h)$ and $B=J_h(h,h)=(D_h K)_x(h,h)$. At $\tau=0$, $u_1^+(0)+u_1^-(0)=0$ and $u_2^\pm(0)=0$ separately. Collecting the $O(\varepsilon^2)$ terms of $F_\pm(\tau):=K_{x+\varepsilon\eta_\pm}(\eta_\pm',\eta_\pm')$, every $\pm$-even contribution—including $\frac{\tau^2}{2}(D^2_{h,h}K)_x(h,h)$, $\tau^2 K_x(A,A)$, and $-\frac{2}{3}(1-3\tau^2)K_x(h,K_x(h,A))$—cancels identically upon forming $u_3^+ + u_3^- = -G[F_2^+ - F_2^-]$. The surviving third-order summed acceleration is
+\[
+  -(F_2^+ - F_2^-)(\tau) = 2\bigl(\tau^2-\tfrac{1}{3}\bigr)\,K_x(h,B) - (1-\tau^2)\,J_A(h,h) + 4\tau^2\,J_h(h,A).
+\]
+Using $G[1](0)=-1/2$ and $G[\tau^2](0)=-1/12$, we obtain
+\begin{align*}
+  u_3^+(0)+u_3^-(0)
+  &= G\bigl[-(F_2^+ - F_2^-)\bigr](0) \\
+  &= \frac{1}{12}\bigl(2K_x(h,B) + 5J_A(h,h) - 4J_h(h,A)\bigr)
+   = \frac{1}{12}(L(C(x))\,DC(x))(h).
+\end{align*}
+Consequently,
+\[
+  M_+(x+\varepsilon h,x-\varepsilon h)+M_-(x+\varepsilon h,x-\varepsilon h)-2x
+  = \varepsilon\bigl(\eta_+(0;\varepsilon)+\eta_-(0;\varepsilon)\bigr)
+  = \frac{\varepsilon^4}{12}(L(C(x))\,DC(x))(h) + o(\varepsilon^4).
+\]
+Dividing by $\varepsilon^4$ and letting $\varepsilon\to 0$ yields $L(C)\,DC\equiv 0$ on $\Omega$. Since $C\in C^2$, the map $x\mapsto L(C(x))\,DC(x)$ is $C^1$ on $\Omega$; differentiating once in each fixed basis vector $w\in\{0,1,2\}$ by the product rule and invoking Schwarz's theorem $D_w D_u C = D_u D_w C$ yields~\eqref{eq:hessian} everywhere on $\Omega$.
 \end{proof}
 
 \begin{lemma}[Proper $\SO(3)\times\R_{>0}$ reachability of the trace chart]\label{lem:proper_chart}
@@ -316,7 +348,7 @@ Let $C:\Omega\to\Sym^3(\R^3)^*$ be a $C^2$ solution of $L(C)\,DC\equiv 0$ on the
 \]
 Suppose for contradiction that $W\neq\emptyset$. Consider the open subset $W_1 := \{x\in W : \tr C(x)\neq 0\}$. We claim $W_1\neq\emptyset$: otherwise $\tr C\equiv 0$ on $W$; since $DC\neq 0$ on $W$, $C$ cannot vanish identically on $W$, so there exists $x_0\in W$ with $C(x_0)\neq 0$ and $\tr C(x_0)=0$, contradicting~\cite[Theorem~1.2]{helminen2026prior} (which proves pointwise that $DC(x_0)=0$ at every nonzero trace-free cubic of a $C^2$ solution, as its proof uses only~\eqref{eq:quartic} and~\eqref{eq:hessian} at $x_0$).
 
-Pick a connected open ball $B\subset W_1$ small enough that there exists a smooth map $R:B\to\SO(3)$ aligning the unit trace covector $\tr C(x)/\|\tr C(x)\|$ with $e_0$ for all $x\in B$. Define the $C^2$ map $\widetilde{\Phi}:B\to\mathcal{S}_7$ into the globally smooth seven-dimensional trace-normalized affine slice
+Pick a connected open ball $B\subset W_1$ small enough that there exists a $C^2$ map $R:B\to\SO(3)$ (obtained by composing the $C^2$ normalized trace covector $x\mapsto\tr C(x)/\|\tr C(x)\|\in S^2$ with a local smooth section of $\SO(3)\to S^2$) aligning $\tr C(x)/\|\tr C(x)\|$ with $e_0$ for all $x\in B$. Define the $C^2$ map $\widetilde{\Phi}:B\to\mathcal{S}_7$ into the globally smooth seven-dimensional trace-normalized affine slice
 \[
   \mathcal{S}_7 := \bigl\{A\in\Sym^3(\R^3)^* : \tr(A)=e_0\bigr\} \cong \R^7
 \]
