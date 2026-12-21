@@ -10,12 +10,23 @@ This repository contains the complete unconditional proof of **Conjecture 9.1 of
 - `tests/test_1700_nielsen_okamura_d3_complete_resolution.py`: Pytest regression suite.
 - `v1_prior/`: Prior companion manuscript (`10.5281/zenodo.25099626`) archived for provenance.
 
-## Quick Verification
+## Verification
+
+Needs Python 3.12 with `numpy`, `sympy`, `python-flint` and `pytest`, a C compiler (`cc`), and Lean 4.37.1.
 
 ```bash
 lean -DwarningAsError=true lean/NielsenOkamuraD3Closure1700.lean
-pytest -q tests/test_1700_nielsen_okamura_d3_complete_resolution.py
+python3 -m pytest -q tests/test_1700_nielsen_okamura_d3_complete_resolution.py   # about 3 minutes
+python3 analysis/1700_nielsen_okamura_d3_complete_resolution.py --full-ciso-char0
 ```
+
+The test suite leaves out two of the longer exact checks: the 29 six-variable identities of Theorem A
+(Strata 1 and 2) and the characteristic-zero multiplicity bound 141 along `C_iso`. The last command
+runs everything. The degree-1454 gcd step reads the minor selection stored in
+`analysis/results/probe_977_astra_nielsen_okamura_d3_dipole_closer/probe_977_results.json`.
+
+Lean covers the parts listed in Table 1 of the paper. The curve exhaustion (Theorem B) is checked by
+the exact Python/FLINT script, not in Lean.
 
 ## License
 
